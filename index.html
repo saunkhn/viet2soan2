@@ -1,0 +1,1237 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>发展汉语 · 中级写作(II) — Web Học Tập &amp; Game Ôn Luyện (Toàn Bộ 15 Bài)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            navy: '#1F4E79',
+            'navy-dark': '#163a5c',
+            'navy-light': '#2e6da4',
+            'sky-soft': '#eef4fa',
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+        }
+      }
+    };
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body { font-family: 'Inter', system-ui, -apple-system, sans-serif; background: #f4f7fb; color: #1e293b; }
+    .py-box, .vi-box, .ans-box { display: none; }
+    .py-box.show, .vi-box.show, .ans-box.show { display: block; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .perspective-1000 { perspective: 1000px; }
+    .transform-style-3d { transform-style: preserve-3d; transition: transform 0.55s cubic-bezier(0.4, 0.2, 0.2, 1); }
+    .backface-hidden { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+    .rotate-y-180 { transform: rotateY(180deg); }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-6px); }
+      40%, 80% { transform: translateX(6px); }
+    }
+    .animate-shake { animation: shake 0.35s ease-in-out; }
+    .tab-btn.active { background: #1F4E79; color: #fff; border-color: #1F4E79; }
+    .tab-btn.game-tab.active { background: #d97706; color: #fff; border-color: #d97706; }
+    .subtab-btn.active { background: #1F4E79; color: #fff; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- HEADER -->
+  <header class="bg-gradient-to-r from-navy-dark via-navy to-navy-light text-white shadow-md">
+    <div class="max-w-5xl mx-auto px-4 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div>
+        <div class="text-xs font-semibold uppercase tracking-wider text-sky-200">发展汉语（第二版）· Developing Chinese 2nd Edition</div>
+        <h1 class="text-xl sm:text-2xl font-extrabold mt-0.5 leading-tight">中级写作 (II) — Viết Trung Cấp II</h1>
+        <p id="headerLessonSubtitle" class="text-sm text-sky-100 mt-0.5">Chọn bài học bên dưới để bắt đầu luyện đọc, từ vựng HSK 4+, ngữ pháp &amp; game ôn tập</p>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <div class="bg-white/15 backdrop-blur-sm rounded-xl px-3 py-1.5 text-center border border-white/20">
+          <div class="text-[11px] uppercase tracking-wider text-sky-200">Điểm</div>
+          <div class="text-lg font-extrabold">🏆 <span id="scoreVal">0</span></div>
+        </div>
+        <div class="bg-white/15 backdrop-blur-sm rounded-xl px-3 py-1.5 text-center border border-white/20">
+          <div class="text-[11px] uppercase tracking-wider text-sky-200">Chuỗi</div>
+          <div class="text-lg font-extrabold">🔥 <span id="streakVal">0</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- LESSON SELECTOR BAR -->
+    <div class="bg-navy-dark/60 border-t border-white/10">
+      <div class="max-w-5xl mx-auto px-4 py-2 flex items-center gap-2 overflow-x-auto no-scrollbar" id="lessonSelectorBar"></div>
+    </div>
+  </header>
+
+  <!-- STICKY NAV (6 MAIN TABS) -->
+  <nav class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm">
+    <div class="max-w-5xl mx-auto px-4 py-2 flex items-center gap-2 overflow-x-auto no-scrollbar">
+      <button onclick="switchTab(1)" id="tabBtn1" class="tab-btn active shrink-0 px-3.5 py-2 rounded-lg text-sm font-semibold border border-slate-200 bg-sky-soft text-navy transition">1. Bài khóa</button>
+      <button onclick="switchTab(2)" id="tabBtn2" class="tab-btn shrink-0 px-3.5 py-2 rounded-lg text-sm font-semibold border border-slate-200 bg-sky-soft text-navy transition">2. Từ vựng (HSK 4+)</button>
+      <button onclick="switchTab(3)" id="tabBtn3" class="tab-btn shrink-0 px-3.5 py-2 rounded-lg text-sm font-semibold border border-slate-200 bg-sky-soft text-navy transition">3. Phân tích &amp; Ngữ pháp</button>
+      <button onclick="switchTab(4)" id="tabBtn4" class="tab-btn shrink-0 px-3.5 py-2 rounded-lg text-sm font-semibold border border-slate-200 bg-sky-soft text-navy transition">4. Thực hành viết</button>
+      <button onclick="switchTab(5)" id="tabBtn5" class="tab-btn shrink-0 px-3.5 py-2 rounded-lg text-sm font-semibold border border-slate-200 bg-sky-soft text-navy transition">5. Bài văn mẫu</button>
+      <button onclick="switchTab(6)" id="tabBtn6" class="tab-btn game-tab shrink-0 px-3.5 py-2 rounded-lg text-sm font-bold border border-amber-300 bg-amber-50 text-amber-800 transition">6. 🎮 Game Ôn Luyện</button>
+    </div>
+
+    <!-- SECONDARY TOOLBAR -->
+    <div id="globalToolbar" class="max-w-5xl mx-auto px-4 pb-2 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2">
+        <button onclick="toggleAllText('py')" id="btnAllPy" class="px-3 py-1 rounded-md text-xs font-semibold bg-blue-50 text-navy border border-blue-200 hover:bg-blue-100 transition">Hiện tất cả Pinyin</button>
+        <button onclick="toggleAllText('vi')" id="btnAllVi" class="px-3 py-1 rounded-md text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 transition">Hiện tất cả Dịch nghĩa</button>
+      </div>
+      <div id="lessonBadgeInfo" class="text-xs font-medium text-slate-500"></div>
+    </div>
+  </nav>
+
+  <!-- MAIN CONTENT -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-6">
+    <section id="tab1" class="tab-panel space-y-4"></section>
+    <section id="tab2" class="tab-panel hidden space-y-4"></section>
+    <section id="tab3" class="tab-panel hidden space-y-6"></section>
+    <section id="tab4" class="tab-panel hidden space-y-4"></section>
+    <section id="tab5" class="tab-panel hidden space-y-4"></section>
+    <section id="tab6" class="tab-panel hidden space-y-5">
+      <!-- 5 Sub-tabs for Game -->
+      <div class="flex flex-wrap gap-2 bg-white p-2 rounded-xl border border-slate-200 shadow-sm">
+        <button onclick="switchGameTab('vocab')" id="subtab-vocab" class="subtab-btn active px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-navy bg-sky-soft transition">1. Trắc nghiệm Từ vựng</button>
+        <button onclick="switchGameTab('grammar')" id="subtab-grammar" class="subtab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-navy bg-sky-soft transition">2. Điền từ Ngữ pháp</button>
+        <button onclick="switchGameTab('match')" id="subtab-match" class="subtab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-navy bg-sky-soft transition">3. Nối cặp thẻ</button>
+        <button onclick="switchGameTab('flash')" id="subtab-flash" class="subtab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-navy bg-sky-soft transition">4. Flashcard 3D</button>
+        <button onclick="switchGameTab('mistakes')" id="subtab-mistakes" class="subtab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-rose-700 bg-rose-50 transition">
+          5. Ôn câu sai <span id="mistakeBadge" class="ml-1 px-1.5 py-0.5 rounded-full bg-rose-600 text-white text-[10px] font-bold">0</span>
+        </button>
+      </div>
+      <div id="gameContainer" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5"></div>
+    </section>
+  </main>
+
+  <footer class="bg-white border-t border-slate-200 mt-10">
+    <div class="max-w-5xl mx-auto px-4 py-4 text-center text-xs text-slate-500">
+      Giáo trình <strong>发展汉语（第二版）· 中级写作(II)</strong> — Ứng dụng học tập &amp; ôn luyện tương tác (tự động lưu kho câu sai &amp; điểm số trên trình duyệt).
+    </div>
+  </footer>
+
+<script>
+// ================= AUDIO (Web Speech API zh-CN) =================
+function speakZH(text) {
+  if (!('speechSynthesis' in window)) return;
+  window.speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = 'zh-CN';
+  u.rate = 0.9;
+  window.speechSynthesis.speak(u);
+}
+
+// ================= COMPLETE LESSON DATASET (LESSONS 16 - 28 EXTRACTED + STRUCTURED, 29-30 SYLLABUS) =================
+const LESSONS = [
+  {
+    id: 16,
+    titleZh: '我的“三分钟热度”朋友',
+    titleVi: 'Người bạn “cả thèm chóng chán” của tôi',
+    focus: 'Giới thiệu một người quen thuộc',
+    paras: [
+      {
+        zh: '我有个朋友叫张雨，我们两家是邻居。从幼儿园到大学，我和张雨一直在一起学习。大学毕业后，我们分开了，在不同的城市工作。虽然也常常联系，但毕竟不能经常见面了。',
+        py: 'Wǒ yǒu gè péngyou jiào Zhāng Yǔ, wǒmen liǎng jiā shì línjū. Cóng yòu’éryuán dào dàxué, wǒ hé Zhāng Yǔ yìzhí zài yìqǐ xuéxí. Dàxué bìyè hòu, wǒmen fēnkāi le, zài bùtóng de chéngshì gōngzuò. Suīrán yě chángcháng liánxì, dàn bìjìng bùnéng jīngcháng jiànmiàn le.',
+        vi: 'Tôi có một người bạn tên là Trương Vũ, hai nhà chúng tôi là hàng xóm. Từ mẫu giáo đến đại học, tôi và Trương Vũ luôn học cùng nhau. Sau khi tốt nghiệp đại học, chúng tôi chia tay nhau, làm việc ở những thành phố khác nhau. Tuy cũng thường xuyên liên lạc, nhưng xét cho cùng vẫn không thể gặp mặt thường xuyên được nữa.'
+      },
+      {
+        zh: '大学毕业时的张雨是一个漂亮、时髦的姑娘。高高的个子，黑黑的长发，大大的眼睛，是我们学校有名的美女。',
+        py: 'Dàxué bìyè shí de Zhāng Yǔ shì yīgè piàoliang, shímáo de gūniang. Gāogāo de gèzi, hēihēi de chángfà, dàdà de yǎnjing, shì wǒmen xuéxiào yǒumíng de měinǚ.',
+        vi: 'Trương Vũ thời tốt nghiệp đại học là một cô gái xinh đẹp và sành điệu. Vóc dáng cao ráo, mái tóc dài đen nhánh, đôi mắt to tròn, là hoa khôi nổi tiếng của trường chúng tôi.'
+      },
+      {
+        zh: '其实，张雨是一个只有“三分钟热度”的人。她爱好广泛，学过音乐、体育、绘画、舞蹈等，但都水平不高。记得上中学时她学二胡，高高兴兴地拉了一阵子，突然有一天把二胡挂到了墙上，从那以后就再也没有拿下来过。',
+        py: 'Qíshí, Zhāng Yǔ shì yīgè zhǐyǒu “sān fēnzhōng rèdù” de rén. Tā àihào guǎngfàn, xuéguò yīnyuè, tǐyù, huìhuà, wǔdǎo děng, dàn dōu shuǐpíng bù gāo. Jìde shàng zhōngxué shí tā xué èrhú, gāogāoxìngxìng de lā le yì zhènzi, tūrán yǒu yìtiān bǎ èrhú guà dào le qiáng shàng, cóng nà yǐhòu jiù zài yě méiyǒu ná xiàlái guò.',
+        vi: 'Thực ra, Trương Vũ là một người chỉ có “nhiệt huyết ba phút” (cả thèm chóng chán). Cô ấy có sở thích rộng rãi, từng học âm nhạc, thể thao, hội họa, khiêu vũ..., nhưng trình độ đều không cao. Nhớ hồi học trung học cô ấy học đàn nhị, vui vẻ kéo được một thời gian, bỗng một hôm treo đàn lên tường, từ đó về sau không bao giờ lấy xuống nữa.'
+      },
+      {
+        zh: '很多人都觉得“三分钟热度”是张雨的缺点，我却不这么看。三分钟可以做什么呢？人生其实不需要什么大的成功，只要高兴就好。张雨的内心其实很简单：做任何事情，只要开心就好。',
+        py: 'Hěn duō rén dōu juéde “sān fēnzhōng rèdù” shì Zhāng Yǔ de quēdiǎn, wǒ què bù zhème kàn. Sān fēnzhōng kěyǐ zuò shénme ne? Rénshēng qíshí bù xūyào shénme dà de chénggōng, zhǐyào gāoxìng jiù hǎo. Zhāng Yǔ de nèixīn qíshí hěn jiǎndān: zuò rènhé shìqíng, zhǐyào kāixīn jiù hǎo.',
+        vi: 'Rất nhiều người đều cảm thấy “cả thèm chóng chán” là khuyết điểm của Trương Vũ, tôi lại không nghĩ vậy. Ba phút có thể làm được gì chứ? Cuộc đời thực ra không cần thành công gì to tát, chỉ cần vui vẻ là được. Nội tâm Trương Vũ thực ra rất đơn giản: làm bất cứ việc gì, chỉ cần vui là được.'
+      },
+      {
+        zh: '张雨的“三分钟热度”让她见识广泛：别人没有看过的书，她翻过；别人没有经历过的事，她经历过。说实话，我内心真的很羡慕她“三分钟热度”的个性。',
+        py: 'Zhāng Yǔ de “sān fēnzhōng rèdù” ràng tā jiànshi guǎngfàn: biérén méiyǒu kànguò de shū, tā fānguò; biérén méiyǒu jīnglìguò de shì, tā jīnglìguò. Shuō shíhuà, wǒ nèixīn zhēn de hěn xiànmù tā “sān fēnzhōng rèdù” de gèxìng.',
+        vi: 'Tính “cả thèm chóng chán” giúp Trương Vũ có hiểu biết sâu rộng: sách người khác chưa từng đọc, cô ấy đã lật xem; chuyện người khác chưa từng trải qua, cô ấy đã trải nghiệm. Nói thật, trong lòng tôi rất ngưỡng mộ cá tính đó của cô ấy.'
+      }
+    ],
+    vocab: [
+      { zh: '毕竟', py: 'bìjìng', hv: 'tất cánh', level: 'HSK 5', pos: 'adv.', vi: 'xét cho cùng, suy cho cùng' },
+      { zh: '时髦', py: 'shímáo', hv: 'thời mạo', level: 'HSK 5', pos: 'adj.', vi: 'thời thượng, sành điệu' },
+      { zh: '广泛', py: 'guǎngfàn', hv: 'quảng phiếm', level: 'HSK 5', pos: 'adj.', vi: 'rộng rãi, bao quát' },
+      { zh: '二胡', py: 'èrhú', hv: 'nhị hồ', level: 'Mở rộng', pos: 'n.', vi: 'đàn nhị (nhạc cụ truyền thống)' },
+      { zh: '见识', py: 'jiànshi', hv: 'kiến thức', level: 'HSK 5', pos: 'n./v.', vi: 'hiểu biết, kiến thức; mở mang' },
+      { zh: '关键', py: 'guānjiàn', hv: 'quan kiện', level: 'HSK 5', pos: 'n./adj.', vi: 'then chốt, mấu chốt' },
+      { zh: '拼图', py: 'pīntú', hv: 'bính đồ', level: 'Mở rộng', pos: 'n.', vi: 'trò chơi ghép hình' },
+      { zh: '羡慕', py: 'xiànmù', hv: 'tiễn mộ', level: 'HSK 4', pos: 'v.', vi: 'ngưỡng mộ, ghen tị' }
+    ],
+    qa: [
+      { q: '“我”和张雨是什么关系？', py: '“Wǒ” hé Zhāng Yǔ shì shénme guānxì?', vi: '“Tôi” và Trương Vũ có quan hệ gì?', a: '两家是邻居，从幼儿园到大学一直在一起学习。' },
+      { q: '为什么说张雨是个只有“三分钟热度”的人？', py: 'Wèishéme shuō Zhāng Yǔ shì gè zhǐyǒu “sān fēnzhōng rèdù” de rén?', vi: 'Tại sao nói Trương Vũ là người “cả thèm chóng chán”?', a: '因为她爱好广泛但都水平不高，学二胡、看书、学流行音乐都坚持不了多久。' },
+      { q: '“三分钟热度”让张雨得到了哪些益处？', py: '“Sān fēnzhōng rèdù” ràng Zhāng Yǔ dédào le nǎxiē yìchù?', vi: 'Tính cách đó mang lại lợi ích gì cho Trương Vũ?', a: '让她见识广泛，交到很多好朋友，关键时候总能得到帮助。' }
+    ],
+    grammar: [
+      { name: '从……到……', desc: 'Biểu thị phạm vi thời gian hoặc không gian từ điểm đầu đến điểm cuối.', ex: '从幼儿园到大学，我和张雨一直在一起学习。', exVi: 'Từ mẫu giáo đến đại học, tôi và Trương Vũ luôn học cùng nhau.' },
+      { name: '毕竟', desc: 'Phó từ biểu thị nguyên nhân căn bản, thường dùng để kết luận hoặc chuyển ý.', ex: '虽然也常常联系，但毕竟不能经常见面了。', exVi: 'Tuy thường xuyên liên lạc, nhưng xét cho cùng vẫn không thể gặp nhau thường xuyên.' },
+      { name: '再也没（有）……过', desc: 'Biểu thị từ một thời điểm nào đó trở về sau không bao giờ lặp lại hành động nữa.', ex: '从那以后就再也没有拿下来过。', exVi: 'Từ đó về sau không bao giờ lấy xuống nữa.' },
+      { name: '却', desc: 'Phó từ biểu thị sự chuyển ngoặt, đối lập với mệnh đề trước.', ex: '很多人都觉得这是缺点，我却不这么看。', exVi: 'Rất nhiều người thấy đây là khuyết điểm, tôi lại không nghĩ vậy.' },
+      { name: '说实话，……', desc: 'Cụm từ chèn đầu câu để bày tỏ cảm nhận chân thật.', ex: '说实话，我内心真的很羡慕她。', exVi: 'Nói thật, trong lòng tôi rất ngưỡng mộ cô ấy.' }
+    ],
+    practice: [
+      { q: '用“虽然……，但……”改写：很多人都觉得“三分钟热度”是张雨的缺点，我却不这么看。', py: 'Yòng “suīrán..., dàn...” gǎixiě.', vi: 'Viết lại câu dùng “虽然……，但……”.', a: '虽然很多人都觉得“三分钟热度”是张雨的缺点，但我却不这么看。' },
+      { q: '用“从……到……”和“再也没（有）……过”改写：我和李明小学、高中、大学都在一起，毕业后再没见过他。', py: 'Yòng “cóng... dào...” hé “zài yě méi... guò” gǎixiě.', vi: 'Viết lại đoạn văn dùng cấu trúc trọng điểm.', a: '我和李明从小学到大学一直在同一个学校读书，大学毕业以后我们就再也没有见过面。' }
+    ],
+    essayZh: '我有一个好朋友叫小王，我们是大学同学。他最大的特点是乐观热情。从大一到大四，无论学习多忙，他总是笑着面对。虽然我们毕业后在不同城市工作，但毕竟在一起度过了四年青春，说实话，我真的很怀念那段时光。',
+    essayPy: 'Wǒ yǒu yīgè hǎo péngyou jiào Xiǎo Wáng, wǒmen shì dàxué tóngxué. Tā zuìdà de tèdiǎn shì lèguān rèqíng. Cóng dàyī dào dàsì, wúlùn xuéxí duō máng, tā zǒngshì xiàozhe miànduì. Suīrán wǒmen bìyè hòu zài bùtóng chéngshì gōngzuò, dàn bìjìng zài yìqǐ dùguò le sì nián qīngchūn, shuō shíhuà, wǒ zhēn de hěn huáiniàn nà duàn shíguāng.',
+    essayVi: 'Tôi có một người bạn thân tên là Tiểu Vương, chúng tôi là bạn đại học. Đặc điểm lớn nhất của cậu ấy là lạc quan và nhiệt tình. Từ năm nhất đến năm tư, dù học hành bận rộn đến đâu, cậu ấy luôn mỉm cười đối diện. Tuy sau khi tốt nghiệp chúng tôi làm việc ở những thành phố khác nhau, nhưng xét cho cùng cũng đã cùng nhau trải qua bốn năm thanh xuân, nói thật, tôi rất nhớ quãng thời gian đó.',
+    quiz: [
+      { sentence: '虽然我们常常打电话，但______不能经常见面了。', full: '虽然我们常常打电话，但毕竟不能经常见面了。', answer: '毕竟', options: ['毕竟', '突然', '大概', '一直'], vi: 'Tuy chúng tôi thường gọi điện, nhưng xét cho cùng không thể gặp thường xuyên.', explain: '“毕竟” nhấn mạnh thực tế không thể thay đổi sau vế nhượng bộ “虽然”.' },
+      { sentence: '很多人都觉得这是缺点，我______不这么看。', full: '很多人都觉得这是缺点，我却不这么看。', answer: '却', options: ['却', '也', '就', '才'], vi: 'Rất nhiều người thấy đây là khuyết điểm, tôi lại không nghĩ vậy.', explain: '“却” dùng để chuyển ý đối lập.' },
+      { sentence: '______幼儿园到大学，我们一直是同桌。', full: '从幼儿园到大学，我们一直是同桌。', answer: '从', options: ['从', '在', '向', '给'], vi: 'Từ mẫu giáo đến đại học, chúng tôi luôn ngồi cùng bàn.', explain: 'Cấu trúc “从……到……” chỉ khoảng thời gian.' },
+      { sentence: '那把二胡挂在墙上后，就______没有拿下来过。', full: '那把二胡挂在墙上后，就再也没有拿下来过。', answer: '再也', options: ['再也', '还是', '从来', '已经'], vi: 'Cây đàn nhị đó sau khi treo lên tường thì không bao giờ lấy xuống nữa.', explain: 'Cấu trúc “再也没（有）……过”.' },
+      { sentence: '______，我内心真的很羡慕她的个性。', full: '说实话，我内心真的很羡慕她的个性。', answer: '说实话', options: ['说实话', '总之', '另外', '不过'], vi: 'Nói thật, trong lòng tôi rất ngưỡng mộ cá tính của cô ấy.', explain: 'Cụm từ chèn đầu câu bày tỏ sự chân thật.' }
+    ]
+  },
+  {
+    id: 17,
+    titleZh: '香港之旅',
+    titleVi: 'Chuyến du lịch Hồng Kông',
+    focus: 'Giới thiệu một địa điểm quen thuộc',
+    paras: [
+      {
+        zh: '我喜欢旅游，去过很多地方，可给我印象最深的是香港。尽管每个地方都有属于自己的特色和文化，但我跟朋友们每次谈起旅游的事情，都觉得香港最有特色，在香港过得最舒服。',
+        py: 'Wǒ xǐhuan lǚyóu, qùguò hěn duō dìfang, kě gěi wǒ yìnxiàng zuì shēn de shì Xiānggǎng. Jǐnguǎn měigè dìfang dōu yǒu shǔyú zìjǐ de tèsè hé wénhuà, dàn wǒ gēn péngyoumen měicì tánqǐ lǚyóu de shìqing, dōu juéde Xiānggǎng zuì yǒu tèsè, zài Xiānggǎng guò de zuì shūfu.',
+        vi: 'Tôi thích du lịch, từng đi rất nhiều nơi, nhưng nơi để lại ấn tượng sâu sắc nhất cho tôi là Hồng Kông. Dù mỗi nơi đều có nét đặc sắc và văn hóa riêng, nhưng mỗi lần tôi và bạn bè nhắc đến chuyện du lịch, đều thấy Hồng Kông đặc sắc nhất và ở Hồng Kông thoải mái nhất.'
+      },
+      {
+        zh: '香港的公共交通非常发达。人们可以在任何地方选择巴士、地铁和的士，到哪儿都不用担心。虽然城市拥挤，但几乎从来不堵车，所以花在路上的时间很短。',
+        py: 'Xiānggǎng de gōnggòng jiāotōng fēicháng fādá. Rénmen kěyǐ zài rènhé dìfang xuǎnzé bāshì, dìtiě hé dīshì, dào nǎr dōu bùyòng dānxīn. Suīrán chéngshì yōngjǐ, dàn jīhū cónglái bù dǔchē, suǒyǐ huā zài lùshàng de shíjiān hěn duǎn.',
+        vi: 'Giao thông công cộng ở Hồng Kông rất phát triển. Mọi người có thể chọn xe buýt, tàu điện ngầm và taxi ở bất cứ đâu, đi đâu cũng không cần lo lắng. Tuy thành phố đông đúc nhưng hầu như chưa bao giờ kẹt xe.'
+      },
+      {
+        zh: '虽然是繁忙的大都市，但香港也有很多休闲的好地方。比如喝茶，可以说是香港的特色。牛奶布丁是最有名的甜品之一。',
+        py: 'Suīrán shì fánmáng de dà dūshì, dàn Xiānggǎng yě yǒu hěn duō xiūxián de hǎo dìfang. Bǐrú hē chá, kěyǐ shuō shì Xiānggǎng de tèsè. Niúnǎi bùdīng shì zuì yǒumíng de tiánpǐn zhī yī.',
+        vi: 'Tuy là đại đô thị bận rộn, nhưng Hồng Kông cũng có nhiều nơi thư giãn lý tưởng. Ví dụ uống trà (dimsum), có thể nói là nét đặc trưng của Hồng Kông. Bánh pudding sữa là một trong những món tráng miệng nổi tiếng nhất.'
+      },
+      {
+        zh: '香港还有两个特色，也给我留下了深刻的印象。一个是夜景，另一个是垃圾桶。从山顶向下看，街上的灯全亮着，简直就是星星的海洋。',
+        py: 'Xiānggǎng hái yǒu liǎng gè tèsè, yě gěi wǒ liúxià le shēnkè de yìnxiàng. Yīgè shì yèjǐng, lìng yīgè shì lājītǒng. Cóng shāndǐng xiàng xià kàn, jiēshàng de dēng quán liàngzhe, jiǎnzhí jiùshì xīngxing de hǎiyáng.',
+        vi: 'Hồng Kông còn hai nét đặc sắc nữa để lại ấn tượng sâu sắc cho tôi. Một là cảnh đêm, hai là thùng rác. Từ đỉnh núi nhìn xuống, đèn đường sáng rực, chẳng khác nào đại dương sao.'
+      }
+    ],
+    vocab: [
+      { zh: '特色', py: 'tèsè', hv: 'đặc sắc', level: 'HSK 5', pos: 'n.', vi: 'nét đặc sắc, đặc trưng' },
+      { zh: '繁忙', py: 'fánmáng', hv: 'phồn mang', level: 'HSK 6', pos: 'adj.', vi: 'bận rộn, nhộn nhịp' },
+      { zh: '休闲', py: 'xiūxián', hv: 'hưu nhàn', level: 'HSK 5', pos: 'adj./v.', vi: 'thư giãn, giải trí' },
+      { zh: '深刻', py: 'shēnkè', hv: 'thâm khắc', level: 'HSK 5', pos: 'adj.', vi: 'sâu sắc' },
+      { zh: '价值连城', py: 'jiàzhí liánchéng', hv: 'giá trị liên thành', level: 'Mở rộng', pos: 'idm.', vi: 'quý giá vô ngần' },
+      { zh: '违法', py: 'wéifǎ', hv: 'vi pháp', level: 'HSK 5', pos: 'v.', vi: 'vi phạm pháp luật' },
+      { zh: '入狱', py: 'rùyù', hv: 'nhập ngục', level: 'Mở rộng', pos: 'v.', vi: 'vào tù, bị giam cầm' },
+      { zh: '吐痰', py: 'tù tán', hv: 'thổ đàm', level: 'Mở rộng', pos: 'v.', vi: 'khạc nhổ' }
+    ],
+    qa: [
+      { q: '为什么说香港的交通非常发达？', py: 'Wèishéme shuō Xiānggǎng de jiāotōng fēicháng fādá?', vi: 'Tại sao nói giao thông Hồng Kông rất phát triển?', a: '人们可以在任何地方选择巴士、地铁和的士，而且几乎从来不堵车。' },
+      { q: '文章介绍了香港哪两个令人印象深刻的特色？', py: 'Wénzhāng jièshào le Xiānggǎng nǎ liǎng gè tèsè?', vi: 'Bài viết giới thiệu 2 nét đặc sắc nào?', a: '一个是夜景，另一个是垃圾桶。' }
+    ],
+    grammar: [
+      { name: '尽管……，但……', desc: 'Biểu thị quan hệ nhượng bộ - chuyển ngoặt (tương tự 虽然……，但是……).', ex: '尽管每个地方都有自己的特色，但我觉得香港最有特色。', exVi: 'Dù mỗi nơi đều có nét đặc sắc riêng, nhưng tôi thấy Hồng Kông đặc sắc nhất.' },
+      { name: '可以说是', desc: 'Dùng để đưa ra đánh giá, nhận xét mang tính tổng kết nhẹ nhàng.', ex: '喝茶可以说是香港的特色。', exVi: 'Uống trà có thể nói là nét đặc sắc của Hồng Kông.' },
+      { name: '最……之一', desc: 'Biểu thị “một trong những… nhất”.', ex: '牛奶布丁是最有名的甜品之一。', exVi: 'Pudding sữa là một trong những món tráng miệng nổi tiếng nhất.' },
+      { name: '一个……，另一个……', desc: 'Liệt kê rõ hai đối tượng hoặc đặc điểm.', ex: '一个是夜景，另一个是垃圾桶。', exVi: 'Một là cảnh đêm, một cái khác là thùng rác.' }
+    ],
+    practice: [
+      { q: '用“尽管……，但……”改写：我喜欢旅游，去过很多地方，可给我印象最深的是香港。', py: 'Yòng “jǐnguǎn..., dàn...” gǎixiě.', vi: 'Viết lại câu dùng “尽管……，但……”.', a: '尽管我去过很多地方旅游，但给我印象最深的还是香港。' }
+    ],
+    essayZh: '去过许多城市后，河内给我留下了最深刻的印象。尽管它是一座繁忙的都市，但老城区的街道却充满了悠闲的气息。河粉可以说是河内最有名的美食之一。此外，这里的夜景和咖啡文化也让人难以忘怀。',
+    essayPy: 'Qùguò xǔduō chéngshì hòu, Hénèi gěi wǒ liúxià le zuì shēnkè de yìnxiàng. Jǐnguǎn tā shì yì zuò fánmáng de dūshì, dàn lǎo chéngqū de jiēdào què chōngmǎn le yōuxián de qìxī. Héfěn kěyǐ shuō shì Hénèi zuì yǒumíng de měishí zhī yī.',
+    essayVi: 'Sau khi đi qua nhiều thành phố, Hà Nội để lại cho tôi ấn tượng sâu sắc nhất. Dù là một đô thị nhộn nhịp, nhưng những con phố cổ lại tràn đầy nhịp sống thư thái. Phở có thể nói là một trong những món ngon nổi tiếng nhất của Hà Nội.',
+    quiz: [
+      { sentence: '______城市拥挤，但几乎从来不堵车。', full: '尽管城市拥挤，但几乎从来不堵车。', answer: '尽管', options: ['尽管', '因为', '所以', '只要'], vi: 'Dù thành phố đông đúc nhưng hầu như không bao giờ kẹt xe.', explain: 'Cấu trúc “尽管……，但……”.' },
+      { sentence: '万里长城______是中国最著名的景点之一。', full: '万里长城可以说是中国最著名的景点之一。', answer: '可以说', options: ['可以说', '虽然', '毕竟', '却'], vi: 'Vạn Lý Trường Thành có thể nói là một trong những danh thắng nổi tiếng nhất Trung Quốc.', explain: '“可以说是” dùng để nêu nhận xét.' },
+      { sentence: '这个城市有两个特点：______是安静，另一个是干净。', full: '这个城市有两个特点：一个是安静，另一个是干净。', answer: '一个', options: ['一个', '第一', '有的', '比如'], vi: 'Thành phố này có hai đặc điểm: một là yên tĩnh, hai là sạch sẽ.', explain: 'Cấu trúc “一个……，另一个……”.' }
+    ]
+  },
+  {
+    id: 18,
+    titleZh: '如何刷牙',
+    titleVi: 'Cách đánh răng đúng cách',
+    focus: 'Trình bày một việc theo trình tự',
+    paras: [
+      {
+        zh: '虽然我们每天都刷牙，但却很少有人知道正确的刷牙方法。今天，我们就谈谈正确的刷牙方法。',
+        py: 'Suīrán wǒmen měitiān dōu shuāyá, dàn què hěn shǎo yǒu rén zhīdào zhèngquè de shuāyá fāngfǎ. Jīntiān, wǒmen jiù tántan zhèngquè de shuāyá fāngfǎ.',
+        vi: 'Tuy mỗi ngày chúng ta đều đánh răng, nhưng rất ít người biết phương pháp đánh răng đúng cách. Hôm nay, chúng ta cùng bàn về cách đánh răng đúng.'
+      },
+      {
+        zh: '首先，每次刷牙的时间不应该少于3分钟。国内外研究表明，科学刷牙的最合适的次数和时间是“三、三、三”。即每天刷3次，每次都在饭后3分钟后刷，每次刷3分钟。',
+        py: 'Shǒuxiān, měicì shuāyá de shíjiān bù yīnggāi shǎo yú 3 fēnzhōng. Guónèiwài yánjiū biǎomíng, kēxué shuāyá de zuì héshì de cìshù hé shíjiān shì “sān, sān, sān”.',
+        vi: 'Đầu tiên, thời gian mỗi lần đánh răng không nên ít hơn 3 phút. Nghiên cứu trong và ngoài nước chỉ ra rằng quy tắc khoa học là “3-3-3”: mỗi ngày 3 lần, sau bữa ăn 3 phút, mỗi lần 3 phút.'
+      },
+      {
+        zh: '其次，刷牙不能使用过冷或过热的水。研究表明，牙齿最舒服的温度在30℃~36℃之间。长时间让牙齿受到忽冷忽热的刺激，不仅容易引起牙龈出血，而且会直接影响牙齿的寿命。',
+        py: 'Qícì, shuāyá bùnéng shǐyòng guò lěng huò guò rè de shuǐ. Yánjiū biǎomíng, yáchǐ zuì shūfu de wēndù zài 30℃~36℃ zhījiān.',
+        vi: 'Thứ hai, đánh răng không nên dùng nước quá lạnh hoặc quá nóng. Nhiệt độ dễ chịu nhất cho răng là 30-36°C.'
+      },
+      {
+        zh: '第三，刷牙不应只采用横刷法。刷牙的方法是否合适，比刷牙次数更重要。横向刷牙对牙齿和牙龈的损害都比较大。正确的方法应该是竖刷法。',
+        py: 'Dì sān, shuāyá bù yīng zhǐ cǎiyòng héng shuā fǎ. Shuāyá de fāngfǎ shìfǒu héshì, bǐ shuāyá cìshù gèng zhòngyào.',
+        vi: 'Thứ ba, không nên chỉ chải ngang. Phương pháp đánh răng có phù hợp hay không còn quan trọng hơn số lần đánh răng. Cách đúng là chải dọc.'
+      }
+    ],
+    vocab: [
+      { zh: '细菌', py: 'xìjūn', hv: 'tế khuẩn', level: 'HSK 5', pos: 'n.', vi: 'vi khuẩn' },
+      { zh: '刺激', py: 'cìjī', hv: 'thích kích', level: 'HSK 5', pos: 'v./n.', vi: 'kích thích' },
+      { zh: '牙龈', py: 'yáyín', hv: 'nha ngân', level: 'Mở rộng', pos: 'n.', vi: 'nướu răng, lợi' },
+      { zh: '寿命', py: 'shòumìng', hv: 'thọ mệnh', level: 'HSK 5', pos: 'n.', vi: 'tuổi thọ' },
+      { zh: '符合', py: 'fúhé', hv: 'phù hợp', level: 'HSK 4', pos: 'v.', vi: 'phù hợp' },
+      { zh: '损害', py: 'sǔnhài', hv: 'tổn hại', level: 'HSK 6', pos: 'v./n.', vi: 'tổn hại, làm hại' }
+    ],
+    qa: [
+      { q: '什么是“三、三、三”刷牙法？', py: 'Shénme shì “sān, sān, sān” shuāyá fǎ?', vi: 'Quy tắc 3-3-3 là gì?', a: '每天刷3次，每次在饭后3分钟后刷，每次刷3分钟。' },
+      { q: '刷牙最适合的水温是多少？', py: 'Shuāyá zuì shìhé de shuǐwēn shì duōshao?', vi: 'Nhiệt độ nước phù hợp nhất là bao nhiêu?', a: '30℃~36℃之间的温水。' }
+    ],
+    grammar: [
+      { name: '……于', desc: 'Giới từ văn viết chỉ sự so sánh hoặc mốc.', ex: '每次刷牙的时间不应该少于3分钟。', exVi: 'Mỗi lần đánh răng không nên ít hơn 3 phút.' },
+      { name: '研究表明', desc: 'Cụm từ dẫn chứng khoa học uy tín.', ex: '研究表明，牙齿最舒服的温度在30℃~36℃之间。', exVi: 'Nghiên cứu cho thấy nhiệt độ phù hợp nhất cho răng là 30-36°C.' },
+      { name: '不仅……，而且……', desc: 'Quan hệ tăng tiến.', ex: '不仅容易引起牙龈出血，而且会影响牙齿的寿命。', exVi: 'Không chỉ dễ chảy máu chân răng mà còn ảnh hưởng đến tuổi thọ của răng.' },
+      { name: '是否', desc: 'Phó từ văn viết mang nghĩa “có… hay không”.', ex: '刷牙的方法是否合适，比刷牙次数更重要。', exVi: 'Phương pháp đánh răng có phù hợp không còn quan trọng hơn số lần đánh răng.' }
+    ],
+    practice: [
+      { q: '用“研究表明”和“对……的……”改写关于水温刺激牙齿的句子。', py: 'Yòng “yánjiū biǎomíng” gǎixiě.', vi: 'Viết lại dùng “研究表明”.', a: '研究表明，过冷或过热的水对牙齿和牙龈的刺激都很大。' }
+    ],
+    essayZh: '为了保护视力，我们应该注意以下几点：首先，阅读时间不宜过长；其次，研究表明光线是否合适对眼睛的保护至关重要；第三，坚持做眼保健操不仅能放松眼睛，而且能预防近视。',
+    essayPy: 'Wèile bǎohù shìlì, wǒmen yīnggāi zhùyì yǐxià jǐ diǎn...',
+    essayVi: 'Để bảo vệ thị lực, chúng ta nên chú ý mấy điểm sau: Đầu tiên, không nên đọc quá lâu; thứ hai, nghiên cứu cho thấy ánh sáng có phù hợp không rất quan trọng đối với việc bảo vệ mắt; thứ ba, kiên trì tập thể dục mắt không chỉ giúp thư giãn mà còn phòng ngừa cận thị.',
+    quiz: [
+      { sentence: '______，牙齿最舒服的温度在30℃~36℃之间。', full: '研究表明，牙齿最舒服的温度在30℃~36℃之间。', answer: '研究表明', options: ['研究表明', '说实话', '总之', '毕竟'], vi: 'Nghiên cứu cho thấy nhiệt độ tốt nhất cho răng là 30-36°C.', explain: 'Cụm từ dẫn chứng khoa học.' },
+      { sentence: '刷牙的方法______合适，比刷牙次数更重要。', full: '刷牙的方法是否合适，比刷牙次数更重要。', answer: '是否', options: ['是否', '虽然', '尽管', '而且'], vi: 'Phương pháp đánh răng có phù hợp hay không quan trọng hơn số lần.', explain: '“是否” = 是不是.' }
+    ]
+  },
+  {
+    id: 19,
+    titleZh: '第一次打工',
+    titleVi: 'Lần đầu đi làm thêm',
+    focus: 'Kể lại một trải nghiệm đáng nhớ',
+    paras: [
+      {
+        zh: '读完高中，我顺利考上了理想的大学。离开学还有两个月，我想去打工。我在网上发了很多自己的简历，第四天终于等到了一个机会，一家咖啡馆需要一名前台服务员。',
+        py: 'Dúwán gāozhōng, wǒ shùnlì kǎoshàng le lǐxiǎng de dàxué. Lí kāixué hái yǒu liǎng gè yuè, wǒ xiǎng qù dǎgōng.',
+        vi: 'Học xong cấp ba, tôi thuận lợi thi đỗ đại học mong muốn. Còn hai tháng mới nhập học, tôi muốn đi làm thêm và gửi nhiều CV lên mạng.'
+      },
+      {
+        zh: '一天中午，咖啡馆里没有几个人。这时进来一个又高又大的男人，脸上、衣服上有很多红色的东西，看起来非常像血。我心里很害怕，不光我害怕，其他的顾客好像也很害怕。',
+        py: 'Yìtiān zhōngwǔ, kāfēiguǎn lǐ méiyǒu jǐ gè rén. Zhèshí jìnlái yīgè yòu gāo yòu dà de nánrén...',
+        vi: 'Một buổi trưa, quán cà phê không có mấy người. Lúc đó bước vào một người đàn ông cao lớn, mặt và quần áo dính đầy chất màu đỏ trông rất giống máu.'
+      },
+      {
+        zh: '经理再三跟我说只有遇到非常紧急的情况时，才可以使用那个报警暗铃。我把手伸进桌子底下按了暗铃。不到五分钟，警察冲进来问情况，结果发现那不是血，他是个油漆工！',
+        py: 'Jīnglǐ zàisān gēn wǒ shuō zhǐyǒu yùdào fēicháng jǐnjí de qíngkuàng shí, cái kěyǐ shǐyòng nàgè bàojǐng ànlíng.',
+        vi: 'Quản lý đã dặn đi dặn lại rằng chỉ khi gặp tình huống cực kỳ khẩn cấp mới được bấm chuông báo động. Cảnh sát chạy đến thì phát hiện đó không phải máu mà là anh thợ sơn!'
+      }
+    ],
+    vocab: [
+      { zh: '简历', py: 'jiǎnlì', hv: 'giản lịch', level: 'HSK 5', pos: 'n.', vi: 'sơ yếu lý lịch, CV' },
+      { zh: '回复', py: 'huífù', hv: 'hồi phục', level: 'HSK 5', pos: 'v.', vi: 'trả lời, phản hồi' },
+      { zh: '前台', py: 'qiántái', hv: 'tiền đài', level: 'Mở rộng', pos: 'n.', vi: 'lễ tân, quầy tiếp đón' },
+      { zh: '顾客', py: 'gùkè', hv: 'cố khách', level: 'HSK 4', pos: 'n.', vi: 'khách hàng' },
+      { zh: '紧急', py: 'jǐnjí', hv: 'khẩn cấp', level: 'HSK 5', pos: 'adj.', vi: 'khẩn cấp' },
+      { zh: '油漆工', py: 'yóuqīgōng', hv: 'du tất công', level: 'Mở rộng', pos: 'n.', vi: 'thợ sơn' }
+    ],
+    qa: [
+      { q: '经理怎么交代关于报警暗铃的使用？', py: 'Jīnglǐ zěnme jiāodài?', vi: 'Quản lý dặn thế nào?', a: '经理再三说只有遇到非常紧急的情况时，才可以使用那个暗铃。' }
+    ],
+    grammar: [
+      { name: '不光……，也……', desc: 'Tương đương 不但……，而且…… (khẩu ngữ).', ex: '不光我害怕，其他的顾客好像也很害怕。', exVi: 'Không chỉ tôi sợ mà các khách hàng khác cũng sợ.' },
+      { name: '再三', desc: 'Phó từ nghĩa là nhiều lần, lặp đi lặp lại.', ex: '经理再三跟我说只有遇到紧急情况才能按。', exVi: 'Quản lý dặn đi dặn lại tôi rằng chỉ khi khẩn cấp mới được bấm.' },
+      { name: '只有……，才……', desc: 'Biểu thị điều kiện duy nhất.', ex: '只有亲自做过，才知道是怎么回事。', exVi: 'Chỉ có tự mình làm qua mới biết thực hư thế nào.' }
+    ],
+    practice: [
+      { q: '用“只有……，才……”造句。', py: 'Yòng “zhǐyǒu..., cái...” zàojù.', vi: 'Đặt câu với cấu trúc trên.', a: '只有努力学习，才能考上理想的大学。' }
+    ],
+    essayZh: '第一次打工的经历让我至今难忘。不光我学到了沟通技巧，也明白了只有付出努力，才能获得别人的信任。',
+    essayPy: 'Dì yī cì dǎgōng de jīnglì ràng wǒ zhìjīn nánwàng...',
+    essayVi: 'Trải nghiệm làm thêm lần đầu khiến tôi đến nay vẫn khó quên. Không chỉ học được kỹ năng giao tiếp, tôi còn hiểu rằng chỉ có nỗ lực bỏ ra mới có được sự tin tưởng của người khác.',
+    quiz: [
+      { sentence: '______遇到非常紧急的情况，______可以使用暗铃。', full: '只有遇到非常紧急的情况，才可以使用暗铃。', answer: '只有……才', options: ['只有……才', '虽然……但', '不仅……而且', '只要……就'], vi: 'Chỉ khi gặp tình huống cực kỳ khẩn cấp mới được dùng chuông ngầm.', explain: 'Điều kiện duy nhất dùng 只有……才.' },
+      { sentence: '我______告诉他不要迟到，可他还是迟到了。', full: '我再三告诉他不要迟到，可他还是迟到了。', answer: '再三', options: ['再三', '毕竟', '却', '突然'], vi: 'Tôi dặn đi dặn lại anh ấy đừng đến muộn, vậy mà vẫn muộn.', explain: '“再三” = nhiều lần.' }
+    ]
+  },
+  {
+    id: 20,
+    titleZh: '网络合租广告',
+    titleVi: 'Quảng cáo thuê nhà chung qua mạng',
+    focus: 'Viết một mẩu quảng cáo',
+    paras: [
+      {
+        zh: '我租了一个房子，一共150平方米。本来是和朋友一起住，可是他中间回国了。我觉得一个人住实在太浪费了，想找一个人合租。下面，我具体介绍一下我房子的情况。',
+        py: 'Wǒ zū le yīgè fángzi, yígòng 150 píngfāngmǐ. Běnlái shì hé péngyou yìqǐ zhù, kěshì tā zhōngjiān huíguó le.',
+        vi: 'Tôi thuê một căn nhà rộng 150m². Vốn dĩ ở cùng bạn nhưng anh ấy về nước giữa chừng. Ở một mình lãng phí quá nên tôi muốn tìm người ở ghép.'
+      },
+      {
+        zh: '我的房子周围环境很不错，购物和交通都很方便。房子包括两间卧室、两个卫生间，还有客厅、餐厅和厨房。就是房租有点儿贵，一个月7000元。不过两个人住的话，一人3500元，就不算很贵了。',
+        py: 'Wǒ de fángzi zhōuwéi huánjìng hěn bùcuò, gòuwù hé jiāotōng dōu hěn fāngbiàn... Jiùshì fángzū yǒudiǎnr guì, yīgè yuè 7000 yuán. Búguò liǎng gè rén zhù dehuà, yì rén 3500 yuán, jiù bù suàn hěn guì le.',
+        vi: 'Môi trường xung quanh nhà rất tốt, mua sắm và đi lại thuận tiện. Chỉ có tiền thuê hơi đắt (7000 tệ/tháng), nhưng nếu hai người ở chung thì mỗi người 3500 tệ cũng không đắt.'
+      }
+    ],
+    vocab: [
+      { zh: '购物', py: 'gòuwù', hv: 'cấu vật', level: 'HSK 4', pos: 'v.', vi: 'mua sắm' },
+      { zh: '白领', py: 'báilǐng', hv: 'bạch lĩnh', level: 'Mở rộng', pos: 'n.', vi: 'nhân viên văn phòng, cổ cồn trắng' },
+      { zh: '求职', py: 'qiúzhí', hv: 'cầu chức', level: 'Mở rộng', pos: 'v.', vi: 'tìm việc làm' },
+      { zh: '融洽', py: 'róngqià', hv: 'dung hiệp', level: 'HSK 6', pos: 'adj.', vi: 'hòa hợp, gắn bó' },
+      { zh: '装修', py: 'zhuāngxiū', hv: 'trang tu', level: 'HSK 5', pos: 'v.', vi: 'trang trí, cải tạo nhà' }
+    ],
+    qa: [
+      { q: '为什么房东不想搬家？', py: 'Wèishéme fángdōng bù xiǎng bānjiā?', vi: 'Tại sao không muốn chuyển nhà?', a: '因为房子装修得很好，家具齐全，住着很舒服。' }
+    ],
+    grammar: [
+      { name: '本来', desc: 'Chỉ tình huống ban đầu vốn dĩ như vậy, thường đi với 可是/但是.', ex: '本来是和朋友一起住，可是他回国了。', exVi: 'Vốn dĩ ở cùng bạn nhưng anh ấy về nước rồi.' },
+      { name: '就是……', desc: 'Dùng để nêu một nhược điểm nhỏ.', ex: '房子很好，就是房租有点儿贵。', exVi: 'Nhà rất tốt, chỉ có tiền thuê hơi đắt.' },
+      { name: '不过', desc: 'Chuyển ý nhẹ nhàng hơn 但是.', ex: '不过两个人住的话，就不算很贵了。', exVi: 'Nhưng nếu hai người ở thì không đắt lắm.' }
+    ],
+    practice: [
+      { q: '模仿写一段房子介绍。', py: 'Mófǎng xiě yí duàn fángzi jièshào.', vi: 'Mô phỏng viết đoạn giới thiệu nhà.', a: '我的房子交通方便，家具齐全，就是离市中心有点儿远，不过房租非常便宜。' }
+    ],
+    essayZh: '现有市中心两居室合租，精装修，家电齐全，交通便利，就是没有电梯，不过在三楼爬楼很轻松。欢迎不吸烟、爱干净的朋友联系。',
+    essayPy: 'Xiànyǒu shì zhōngxīn liǎng jūshì hézū...',
+    essayVi: 'Hiện có căn hộ hai phòng ngủ trung tâm thành phố cần tìm người ở ghép, nội thất đẹp, đồ gia dụng đầy đủ, giao thông thuận tiện, chỉ là không có thang máy nhưng ở tầng 3 đi bộ rất nhẹ nhàng.',
+    quiz: [
+      { sentence: '______我想去机场送他，可那天有急事。', full: '本来我想去机场送他，可那天有急事。', answer: '本来', options: ['本来', '毕竟', '不过', '下面'], vi: 'Vốn dĩ tôi muốn ra sân bay tiễn anh ấy, nhưng hôm đó có việc gấp.', explain: '“本来” diễn tả dự định ban đầu.' },
+      { sentence: '这个工作我很喜欢，______离家有点儿远。', full: '这个工作我很喜欢，就是离家有点儿远。', answer: '就是', options: ['就是', '不仅', '只有', '因为'], vi: 'Công việc này tôi rất thích, chỉ có điều hơi xa nhà.', explain: '“就是” nêu điểm hạn chế nhỏ.' }
+    ]
+  },
+  {
+    id: 21,
+    titleZh: '中国古代的思想家和教育家——孔子',
+    titleVi: 'Nhà tư tưởng & giáo dục cổ đại Trung Quốc: Khổng Tử',
+    focus: 'Giới thiệu danh nhân lịch sử',
+    paras: [
+      {
+        zh: '孔子的故乡是山东省曲阜市。虽然孔子出生于2500多年前，但他却一直活在中国人的心里，因为孔子的儒家思想后来成了中华民族的主流文化。',
+        py: 'Kǒngzǐ de gùxiāng shì Shāndōng shěng Qūfù shì...',
+        vi: 'Quê hương Khổng Tử ở Khúc Phụ, Sơn Đông. Dù sinh cách đây hơn 2500 năm nhưng ông vẫn sống mãi trong lòng người Trung Quốc nhờ tư tưởng Nho gia.'
+      },
+      {
+        zh: '孔子之所以被称为思想家，很大程度上是因为《论语》这本书。他的很多观点，例如“有教无类”、“因材施教”、“温故而知新”、“三人行必有我师”，即使在今天，也仍然具有非常重要的意义。',
+        py: 'Kǒngzǐ zhī suǒyǐ bèi chēngwéi sīxiǎngjiā, hěn dà chéngdù shàng shì yīnwèi 《Lúnyǔ》 zhè běn shū.',
+        vi: 'Khổng Tử sở dĩ được gọi là nhà tư tưởng, phần lớn là nhờ cuốn Luận Ngữ. Nhiều quan điểm giáo dục của ông dù đến ngày nay vẫn giữ nguyên giá trị.'
+      }
+    ],
+    vocab: [
+      { zh: '儒家', py: 'Rújiā', hv: 'Nho gia', level: 'Mở rộng', pos: 'n.', vi: 'Nho gia' },
+      { zh: '主流', py: 'zhǔliú', hv: 'chủ lưu', level: 'HSK 6', pos: 'n.', vi: 'dòng chảy chính, chủ đạo' },
+      { zh: '言行', py: 'yánxíng', hv: 'ngôn hành', level: 'HSK 6', pos: 'n.', vi: 'lời nói và việc làm' },
+      { zh: '整理', py: 'zhěnglǐ', hv: 'chỉnh lý', level: 'HSK 4', pos: 'v.', vi: 'chỉnh lý, sắp xếp' },
+      { zh: '传播', py: 'chuánbō', hv: 'truyền bá', level: 'HSK 5', pos: 'v.', vi: 'truyền bá, lan tỏa' }
+    ],
+    qa: [
+      { q: '《论语》是谁写的？', py: '《Lúnyǔ》 shì shéi xiě de?', vi: 'Luận Ngữ do ai viết?', a: '是孔子去世后他的学生们根据他的言行整理而成的。' }
+    ],
+    grammar: [
+      { name: '之所以……，是因为……', desc: 'Nhấn mạnh kết quả trước, giải thích nguyên nhân sau.', ex: '孔子之所以被称为思想家，是因为《论语》这本书。', exVi: 'Khổng Tử sở dĩ được gọi là nhà tư tưởng là vì cuốn Luận Ngữ.' },
+      { name: '即使……，也……', desc: 'Giả thiết nhượng bộ.', ex: '即使在今天，也仍然具有非常重要的意义。', exVi: 'Dù ở ngày hôm nay vẫn có ý nghĩa vô cùng quan trọng.' },
+      { name: '很大程度上', desc: 'Biểu thị mức độ tác động lớn.', ex: '很大程度上决定了教育的发展水平。', exVi: 'Phần lớn quyết định trình độ phát triển giáo dục.' }
+    ],
+    practice: [
+      { q: '用“之所以……，是因为……”解释“三人行必有我师”。', py: 'Yòng “zhīsuǒyǐ..., shì yīnwèi...” jiěshì.', vi: 'Giải thích câu nói trên.', a: '之所以说三人行必有我师，是因为每个人都有值得我们学习的优点。' }
+    ],
+    essayZh: '孔子是伟大的教育家。他提出的“因材施教”和“温故而知新”，即使在现代社会，也依然指导着无数的老师和学生。',
+    essayPy: 'Kǒngzǐ shì wěidà de jiàoyùjiā...',
+    essayVi: 'Khổng Tử là nhà giáo dục vĩ đại. Tư tưởng “dạy học tùy năng lực” và “ôn cũ biết mới” của ông dù trong xã hội hiện đại vẫn soi đường cho vô số thầy cô và học sinh.',
+    quiz: [
+      { sentence: '他______成功，______他从不放弃。', full: '他之所以成功，是因为他从不放弃。', answer: '之所以……是因为', options: ['之所以……是因为', '虽然……但是', '不仅……而且', '即使……也'], vi: 'Anh ấy sở dĩ thành công là vì không bao giờ bỏ cuộc.', explain: 'Cấu trúc giải thích nguyên nhân.' }
+    ]
+  },
+  {
+    id: 22,
+    titleZh: '城市和农村：哪儿更适合孩子成长',
+    titleVi: 'Thành thị và nông thôn: Nơi nào hợp cho trẻ phát triển hơn?',
+    focus: 'So sánh và đánh giá',
+    paras: [
+      {
+        zh: '毫无疑问，我觉得孩子最好在城市长大。和农村相比，城市有更好的学校、医院，更便利的交通，能让孩子更快、更多地了解外面的世界。',
+        py: 'Háo wú yíwèn, wǒ juéde háizi zuìhǎo zài chéngshì zhǎngdà.',
+        vi: 'Không còn nghi ngờ gì nữa, tôi thấy trẻ em lớn lên ở thành phố là tốt nhất vì trường học, bệnh viện và giao thông đều thuận tiện hơn.'
+      },
+      {
+        zh: '更重要的是，孩子在城市中接受教育，常常能学到更好的学习方法。相比之下，农村的交通和信息渠道没有那么便利。当然，利用假期去农村看一看也是非常必要的。',
+        py: 'Gèng zhòngyào de shì, háizi zài chéngshì zhōng jiēshòu jiàoyù...',
+        vi: 'Quan trọng hơn là trẻ em ở thành phố thường học được phương pháp học tốt hơn. So với điều đó, nông thôn kém thuận tiện hơn nhưng đi thăm nông thôn dịp nghỉ lễ vẫn rất cần thiết.'
+      }
+    ],
+    vocab: [
+      { zh: '毫无疑问', py: 'háo wú yíwèn', hv: 'hào vô nghi vấn', level: 'HSK 5', pos: 'idm.', vi: 'không còn nghi ngờ gì nữa' },
+      { zh: '便利', py: 'biànlì', hv: 'tiện lợi', level: 'HSK 5', pos: 'adj.', vi: 'thuận tiện' },
+      { zh: '设施', py: 'shèshī', hv: 'thiết thi', level: 'HSK 5', pos: 'n.', vi: 'cơ sở vật chất' },
+      { zh: '开阔', py: 'kāikuò', hv: 'khai khoát', level: 'HSK 6', pos: 'v./adj.', vi: 'mở rộng, thoáng đãng' },
+      { zh: '视野', py: 'shìyě', hv: 'thị dã', level: 'HSK 6', pos: 'n.', vi: 'tầm nhìn' }
+    ],
+    qa: [
+      { q: '为什么说去农村看一看也是必要的？', py: 'Wèishéme qù nóngcūn kàn yí kàn yě bìyào?', vi: 'Tại sao đi nông thôn xem thử cũng cần thiết?', a: '因为“读万卷书”还要“行万里路”，不能只生活在城市这个圈子里。' }
+    ],
+    grammar: [
+      { name: '和……相比', desc: 'Cấu trúc so sánh.', ex: '和农村相比，城市有更好的学校。', exVi: 'So với nông thôn, thành phố có trường học tốt hơn.' },
+      { name: '更重要的是', desc: 'Nhấn mạnh luận điểm quan trọng hơn.', ex: '更重要的是，能培养社会活动能力。', exVi: 'Quan trọng hơn là bồi dưỡng năng lực hoạt động xã hội.' },
+      { name: '相比之下', desc: 'Đặt ở đầu câu sau để đối chiếu với câu trước.', ex: '相比之下，农村去哪儿都没那么方便。', exVi: 'So sánh dưới góc độ đó, nông thôn đi đâu cũng không tiện bằng.' }
+    ],
+    practice: [
+      { q: '用“和……相比”写一句比较城市与农村的话。', py: 'Yòng “hé... xiāngbǐ” zàojù.', vi: 'Viết câu so sánh.', a: '和热闹的大城市相比，农村的空气更加清新。' }
+    ],
+    essayZh: '对孩子来说，城市在教育和医疗资源上优势明显。和农村相比，这里更能开阔视野。不过，农村的自然环境同样珍贵，二者结合才最理想。',
+    essayPy: 'Duì háizi láishuō, chéngshì zài jiàoyù hé yīliáo zīyuán shàng yōushì míngxiǎn...',
+    essayVi: 'Đối với trẻ em, thành phố có ưu thế rõ rệt về giáo dục và y tế. Tuy nhiên môi trường thiên nhiên ở nông thôn cũng quý giá không kém.',
+    quiz: [
+      { sentence: '______，健康和教育是两件最重要的事情。', full: '毫无疑问，健康和教育是两件最重要的事情。', answer: '毫无疑问', options: ['毫无疑问', '毕竟', '不过', '说实话'], vi: 'Không nghi ngờ gì nữa, sức khỏe và giáo dục là 2 điều quan trọng nhất.', explain: 'Cụm từ khẳng định chắc chắn.' }
+    ]
+  },
+  {
+    id: 23,
+    titleZh: '当世界末日到来',
+    titleVi: 'Khi ngày tận thế đến',
+    focus: 'Viết bài luận giới hạn thời gian',
+    paras: [
+      {
+        zh: '“世界安全委员会”发出通知，两天以后地球将从宇宙中彻底消失。飞船最多还能坐5个人，经过讨论和投票，他们决定让医生、农民、植物学家、动物学家和警察离开地球。',
+        py: '“Shìjiè Ānquán Wěiyuánhuì” fāchū tōngzhī...',
+        vi: 'Ủy ban An ninh Thế giới thông báo hai ngày nữa Trái Đất sẽ biến mất. Phi thuyền chỉ chở thêm được 5 người nên họ bỏ phiếu chọn bác sĩ, nông dân, nhà thực vật học, nhà động vật học và cảnh sát.'
+      }
+    ],
+    vocab: [
+      { zh: '宇宙', py: 'yǔzhòu', hv: 'vũ trụ', level: 'HSK 5', pos: 'n.', vi: 'vũ trụ' },
+      { zh: '消失', py: 'xiāoshī', hv: 'tiêu thất', level: 'HSK 5', pos: 'v.', vi: 'biến mất' },
+      { zh: '灭绝', py: 'mièjué', hv: 'diệt tuyệt', level: 'HSK 6', pos: 'v.', vi: 'tuyệt chủng' },
+      { zh: '投票', py: 'tóupiào', hv: 'đầu phiếu', level: 'HSK 5', pos: 'v.', vi: 'bỏ phiếu' },
+      { zh: '种植', py: 'zhòngzhí', hv: 'chủng thực', level: 'HSK 6', pos: 'v.', vi: 'trồng trọt' }
+    ],
+    qa: [
+      { q: '为什么选择警察上飞船？', py: 'Wèishéme xuǎnzé jǐngchá?', vi: 'Tại sao chọn cảnh sát?', a: '为了解决未来人类之间可能发生的矛盾。' }
+    ],
+    grammar: [
+      { name: '甚至', desc: 'Nhấn mạnh mức độ sâu hơn.', ex: '身体可能会非常不舒服，甚至会生病。', exVi: 'Cơ thể có thể rất khó chịu, thậm chí bị ốm.' }
+    ],
+    practice: [
+      { q: '如果你只能带5种东西上飞船，你会选哪5种？', py: 'Nǐ huì xuǎn nǎ 5 zhǒng?', vi: 'Bạn sẽ chọn 5 thứ gì?', a: '水、食物、药品、种子和急救手册。' }
+    ],
+    essayZh: '当世界末日来临，生命延续是最重要的。因此，拥有医疗、农业和科学知识的人应该优先登上飞船。',
+    essayPy: 'Dāng shìjiè mòrì láilín...',
+    essayVi: 'Khi ngày tận thế đến, duy trì sự sống là quan trọng nhất.',
+    quiz: [
+      { sentence: '为了不让人类彻底______，委员会制造了一艘飞船。', full: '为了不让人类彻底灭绝，委员会制造了一艘飞船。', answer: '灭绝', options: ['灭绝', '投票', '消失', '种植'], vi: 'Để loài người không tuyệt chủng hoàn toàn, ủy ban đã chế tạo phi thuyền.', explain: '“灭绝” = tuyệt chủng.' }
+    ]
+  },
+  {
+    id: 24,
+    titleZh: '出行方式的变化',
+    titleVi: 'Sự thay đổi phương thức đi lại',
+    focus: 'Phân tích biểu đồ & số liệu',
+    paras: [
+      {
+        zh: '从以上图表可以看出，1990~2010年，人们对交通工具的选择发生了很大变化。2010年骑自行车出行的人数仅占5%，比1990年降低了20%；而坐地铁出行的人数增加到了30%，是1990年的2倍。',
+        py: 'Cóng yǐshàng túbiǎo kěyǐ kànchū...',
+        vi: 'Từ biểu đồ trên có thể thấy từ 1990-2010, lựa chọn phương tiện giao thông thay đổi mạnh. Tỷ lệ đi xe đạp giảm còn 5%, còn đi tàu điện ngầm tăng lên 30%, gấp đôi năm 1990.'
+      }
+    ],
+    vocab: [
+      { zh: '显著', py: 'xiǎnzhù', hv: 'hiển trứ', level: 'HSK 5', pos: 'adj.', vi: 'rõ rệt, nổi bật' },
+      { zh: '下降', py: 'xiàjiàng', hv: 'hạ giáng', level: 'HSK 5', pos: 'v.', vi: 'giảm xuống' },
+      { zh: '增长', py: 'zēngzhǎng', hv: 'tăng trưởng', level: 'HSK 5', pos: 'v.', vi: 'tăng trưởng' },
+      { zh: '造成', py: 'zàochéng', hv: 'tạo thành', level: 'HSK 5', pos: 'v.', vi: 'gây ra' }
+    ],
+    qa: [
+      { q: '哪个交通工具的比例在20年间翻了一倍？', py: 'Nǎgè jiāotōng gōngjù fān le yí bèi?', vi: 'Phương tiện nào tăng gấp đôi?', a: '地铁（从15%增加到30%）。' }
+    ],
+    grammar: [
+      { name: '从……看出', desc: 'Rút ra nhận xét từ dữ liệu/biểu đồ.', ex: '从以上图表可以看出，人们出行方式变化很大。', exVi: 'Từ biểu đồ có thể thấy cách đi lại thay đổi rất lớn.' },
+      { name: '是……的 num. 倍', desc: 'So sánh gấp bao nhiêu lần.', ex: '2010年坐地铁的人数是1990年的2倍。', exVi: 'Số người đi tàu điện ngầm năm 2010 gấp 2 lần năm 1990.' }
+    ],
+    practice: [
+      { q: '用“占……比例，比……”描述数据变化。', py: 'Yòng “zhàn... bǐlì, bǐ...” miáoshù.', vi: 'Mô tả số liệu.', a: '今年选择公共交通的人占60%，比去年提高了10%。' }
+    ],
+    essayZh: '总之，20年来公共交通发展迅速。我们应该继续鼓励绿色出行，减少交通拥堵。',
+    essayPy: 'Zǒngzhī, 20 nián lái gōnggòng jiāotōng fāzhǎn xùnsù...',
+    essayVi: 'Tóm lại, 20 năm qua giao thông công cộng phát triển rất nhanh.',
+    quiz: [
+      { sentence: '从图表可以______，骑自行车的人越来越少。', full: '从图表可以看出，骑自行车的人越来越少。', answer: '看出', options: ['看出', '造成', '增长', '下降'], vi: 'Từ biểu đồ có thể nhìn ra người đi xe đạp ngày càng ít.', explain: 'Cấu trúc 从……看出.' }
+    ]
+  },
+  {
+    id: 25,
+    titleZh: '该不该限制使用私家车',
+    titleVi: 'Có nên hạn chế sử dụng ô tô cá nhân?',
+    focus: 'Phân tích vấn đề xã hội',
+    paras: [
+      {
+        zh: '近年来，随着社会生活水平的提高，私家车的数量越来越多。政府部门正在尝试通过限制使用、提高油价等办法，减少人们使用私家车。',
+        py: 'Jìnnián lái, suízhe shèhuì shēnghuó shuǐpíng de tígāo...',
+        vi: 'Những năm gần đây, cùng với mức sống tăng cao, số lượng xe cá nhân ngày càng nhiều. Chính phủ đang thử nghiệm các biện pháp hạn chế và tăng giá xăng.'
+      },
+      {
+        zh: '限制使用私家车有利有弊，但综合来看，利大于弊：不仅能减轻交通压力，还能减少污染和能源消耗。',
+        py: 'Xiànzhì shǐyòng sījiāchē yǒulì yǒubì, dàn zōnghé láikàn, lì dàyú bì.',
+        vi: 'Hạn chế xe cá nhân có lợi có hại, nhưng nhìn tổng thể lợi nhiều hơn hại.'
+      }
+    ],
+    vocab: [
+      { zh: '随着', py: 'suízhe', hv: 'tùy trứ', level: 'HSK 4', pos: 'prep.', vi: 'cùng với' },
+      { zh: '能源', py: 'néngyuán', hv: 'năng nguyên', level: 'HSK 5', pos: 'n.', vi: 'năng lượng' },
+      { zh: '尝试', py: 'chángshì', hv: 'thường thí', level: 'HSK 5', pos: 'v.', vi: 'thử nghiệm' },
+      { zh: '耽误', py: 'dānwu', hv: 'đam ngộ', level: 'HSK 5', pos: 'v.', vi: 'làm lỡ, trì hoãn' }
+    ],
+    qa: [
+      { q: '作者对限制私家车的结论是什么？', py: 'Zuòzhě de jiélùn shì shénme?', vi: 'Kết luận của tác giả là gì?', a: '有利有弊，但综合来看，利大于弊。' }
+    ],
+    grammar: [
+      { name: '随着……', desc: 'Biểu thị sự biến đổi song song.', ex: '随着生活水平的提高，私家车越来越多。', exVi: 'Cùng với mức sống nâng cao, xe cá nhân ngày càng nhiều.' },
+      { name: '综合来看', desc: 'Cụm từ tổng kết các mặt lợi/hại.', ex: '综合来看，利大于弊。', exVi: 'Nhìn tổng thể, lợi lớn hơn hại.' }
+    ],
+    practice: [
+      { q: '用“随着”和“通过”造句。', py: 'Yòng “suízhe” hé “tōngguò”.', vi: 'Đặt câu.', a: '随着城市发展，我们应该通过公共交通减少堵车。' }
+    ],
+    essayZh: '私家车虽然带来了方便，但也引发了堵车和污染。综合来看，适度限制并大力发展地铁才是长久之计。',
+    essayPy: 'Sījiāchē suīrán dàilái le fāngbiàn...',
+    essayVi: 'Xe cá nhân tuy mang lại tiện lợi nhưng cũng gây kẹt xe và ô nhiễm.',
+    quiz: [
+      { sentence: '限制私家车有利有弊，但______，利大于弊。', full: '限制私家车有利有弊，但综合来看，利大于弊。', answer: '综合来看', options: ['综合来看', '随着', '远远', '比如'], vi: 'Nhìn tổng thể lợi nhiều hơn hại.', explain: 'Cụm tổng kết vấn đề.' }
+    ]
+  },
+  {
+    id: 26,
+    titleZh: '旅游过度开发对景点的影响',
+    titleVi: 'Tác động của phát triển du lịch quá mức',
+    focus: 'Phân tích vấn đề & đề xuất giải pháp',
+    paras: [
+      {
+        zh: '以中国的万里长城和意大利的西斯廷大教堂为例，大批游客造成了环境污染和景点保护困难。我们应该限制游客数量、制定严格的管理办法，并在旺季尽量提高门票价格。',
+        py: 'Yǐ Zhōngguó de Wànlǐ Chángchéng... wéi lì...',
+        vi: 'Lấy Vạn Lý Trường Thành và Nhà nguyện Sistine làm ví dụ, lượng khách lớn gây ô nhiễm và khó bảo tồn.'
+      }
+    ],
+    vocab: [
+      { zh: '湿度', py: 'shīdù', hv: 'thấp độ', level: 'HSK 6', pos: 'n.', vi: 'độ ẩm' },
+      { zh: '氛围', py: 'fēnwéi', hv: 'phân vi', level: 'HSK 5', pos: 'n.', vi: 'bầu không khí' },
+      { zh: '价值', py: 'jiàzhí', hv: 'giá trị', level: 'HSK 5', pos: 'n.', vi: 'giá trị' },
+      { zh: '旺季', py: 'wàngjì', hv: 'vượng quý', level: 'Mở rộng', pos: 'n.', vi: 'mùa cao điểm' }
+    ],
+    qa: [
+      { q: '作者提出了哪些保护景点的措施？', py: 'Zuòzhě tíchū le nǎxiē cuòshī?', vi: 'Tác giả nêu biện pháp gì?', a: '限制游客数量、制定严格的管理办法、旺季尽量提高门票价格。' }
+    ],
+    grammar: [
+      { name: '以……为例', desc: 'Đưa ra ví dụ cụ thể.', ex: '以中国的万里长城为例……', exVi: 'Lấy Vạn Lý Trường Thành làm ví dụ...' },
+      { name: '迟早', desc: 'Sớm muộn gì cũng.', ex: '如果不保护，这些景点迟早会消失。', exVi: 'Nếu không bảo vệ, sớm muộn gì chúng cũng biến mất.' }
+    ],
+    practice: [
+      { q: '用“以……为例”和“尽量”提出一个环保建议。', py: 'Tíchū huánbǎo jiànyì.', vi: 'Nêu đề xuất bảo vệ môi trường.', a: '以塑料袋为例，我们买东西时应尽量少用。' }
+    ],
+    essayZh: '保护旅游景点需要游客和管理部门共同努力，尽量减少人为破坏，让宝贵的文化遗产长久留存。',
+    essayPy: 'Bǎohù lǚyóu jǐngdiǎn...',
+    essayVi: 'Bảo vệ điểm du lịch cần nỗ lực chung từ cả du khách và cơ quan quản lý.',
+    quiz: [
+      { sentence: '如果我们不积极保护，这些景点______会消失。', full: '如果我们不积极保护，这些景点迟早会消失。', answer: '迟早', options: ['迟早', '尽量', '另外', '毕竟'], vi: 'Nếu không bảo vệ, sớm muộn chúng cũng biến mất.', explain: '“迟早” = sớm muộn.' }
+    ]
+  },
+  {
+    id: 27,
+    titleZh: '《慢性的发现》读后感',
+    titleVi: 'Cảm nhận sau khi đọc “Khám phá sự chậm rãi”',
+    focus: 'Viết cảm nhận sách / phim',
+    paras: [
+      {
+        zh: '这部小说出版于1983年，讲的是一个慢性子水手成为探险家的故事。其实，慢性子有什么不好呢？人生是一条很长的路，得慢慢来。很多时候，不是越快越好。',
+        py: 'Zhè bù xiǎoshuō chūbǎn yú 1983 nián...',
+        vi: 'Cuốn tiểu thuyết xuất bản năm 1983, kể về một thủy thủ tính chậm chạp trở thành nhà thám hiểm. Cuộc đời là con đường dài, nhiều lúc không phải càng nhanh càng tốt.'
+      }
+    ],
+    vocab: [
+      { zh: '探险家', py: 'tànxiǎnjiā', hv: 'thám hiểm gia', level: 'Mở rộng', pos: 'n.', vi: 'nhà thám hiểm' },
+      { zh: '弥补', py: 'míbǔ', hv: 'di bổ', level: 'HSK 6', pos: 'v.', vi: 'bù đắp' },
+      { zh: '本质', py: 'běnzhì', hv: 'bản chất', level: 'HSK 5', pos: 'n.', vi: 'bản chất' },
+      { zh: '毅力', py: 'yìlì', hv: 'nghị lực', level: 'HSK 6', pos: 'n.', vi: 'nghị lực' },
+      { zh: '代价', py: 'dàijià', hv: 'đại giá', level: 'HSK 6', pos: 'n.', vi: 'cái giá phải trả' }
+    ],
+    qa: [
+      { q: '为什么作者喜欢慢性子的水手？', py: 'Wèishéme zuòzhě xǐhuan màn xìngzi de shuǐshǒu?', vi: 'Tại sao tác giả thích chàng thủy thủ?', a: '因为他的缓慢给了他细心和毅力，而且作者自己也是慢性子。' }
+    ],
+    grammar: [
+      { name: '以……为代价', desc: 'Đánh đổi bằng cái gì.', ex: '这种“快”很多时候是以错误为代价的。', exVi: 'Sự nhanh chóng đó nhiều khi phải trả giá bằng sai lầm.' }
+    ],
+    practice: [
+      { q: '模仿介绍一本你喜欢的小说。', py: 'Jièshào yì běn xiǎoshuō.', vi: 'Giới thiệu tiểu thuyết.', a: '这本书出版于……，讲的是一个……的故事。' }
+    ],
+    essayZh: '在快节奏的社会里，学会慢下来才能看清事物的本质，走得更稳更远。',
+    essayPy: 'Zài kuài jiézòu de shèhuì lǐ...',
+    essayVi: 'Trong xã hội nhịp sống nhanh, học cách chậm lại mới nhìn rõ bản chất sự việc.',
+    quiz: [
+      { sentence: '这种“快”很多时候是______错误______的。', full: '这种“快”很多时候是以错误为代价的。', answer: '以……为代价', options: ['以……为代价', '和……相比', '之所以……是因为', '不管……都'], vi: 'Sự nhanh này nhiều khi phải trả giá bằng sai lầm.', explain: 'Cấu trúc 以……为代价.' }
+    ]
+  },
+  {
+    id: 28,
+    titleZh: '说说广告',
+    titleVi: 'Bàn về quảng cáo',
+    focus: 'Phân tích mặt lợi và mặt hại',
+    paras: [
+      {
+        zh: '广告首先给我们提供了丰富的商品信息，还能促进竞争和经济发展。当然，任何事物都有两面性，广告也会产生负面影响。不管你喜欢不喜欢，广告都已经无处不在。',
+        py: 'Guǎnggào shǒuxiān gěi wǒmen tígōng le fēngfù de shāngpǐn xìnxī...',
+        vi: 'Quảng cáo cung cấp thông tin hàng hóa phong phú, thúc đẩy cạnh tranh và kinh tế. Tuy nhiên sự vật nào cũng có hai mặt, quảng cáo cũng có tác động tiêu cực.'
+      }
+    ],
+    vocab: [
+      { zh: '提供', py: 'tígōng', hv: 'đề cung', level: 'HSK 4', pos: 'v.', vi: 'cung cấp' },
+      { zh: '促进', py: 'cùjìn', hv: 'xúc tiến', level: 'HSK 5', pos: 'v.', vi: 'thúc đẩy' },
+      { zh: '知名度', py: 'zhīmíngdù', hv: 'tri danh độ', level: 'Mở rộng', pos: 'n.', vi: 'độ nổi tiếng, nhận diện' },
+      { zh: '现场', py: 'xiànchǎng', hv: 'hiện trường', level: 'HSK 5', pos: 'n.', vi: 'hiện trường, tại chỗ' }
+    ],
+    qa: [
+      { q: '广告有哪些负面影响？', py: 'Guǎnggào yǒu nǎxiē fùmiàn yǐngxiǎng?', vi: 'Quảng cáo có tác động tiêu cực gì?', a: '有些广告不真实，影响孩子，甚至出现垃圾广告。' }
+    ],
+    grammar: [
+      { name: '不管……，都……', desc: 'Bất kể điều kiện nào cũng không đổi kết quả.', ex: '不管你喜欢不喜欢，广告都无处不在。', exVi: 'Bất kể bạn thích hay không, quảng cáo đều ở khắp nơi.' },
+      { name: '无论……，都……', desc: 'Tương tự 不管 nhưng văn viết hơn.', ex: '无论在地铁还是公交上，我们都能看到广告。', exVi: 'Dù ở tàu điện ngầm hay xe buýt, chúng ta đều thấy quảng cáo.' }
+    ],
+    practice: [
+      { q: '用“不管……，都……”造句。', py: 'Yòng “bùguǎn..., dōu...” zàojù.', vi: 'Đặt câu.', a: '不管遇到什么困难，我都会坚持学习。' }
+    ],
+    essayZh: '广告是现代商业不可缺少的工具。我们既要看到它的便利，也要学会理性辨别广告信息的真伪。',
+    essayPy: 'Guǎnggào shì xiàndài shāngyè bùkě quēshǎo de gōngjù...',
+    essayVi: 'Quảng cáo là công cụ không thể thiếu trong thương mại hiện đại.',
+    quiz: [
+      { sentence: '______你喜欢不喜欢，广告都已经无处不在。', full: '不管你喜欢不喜欢，广告都已经无处不在。', answer: '不管', options: ['不管', '尽管', '虽然', '因为'], vi: 'Bất kể bạn thích hay không, quảng cáo đều ở khắp nơi.', explain: 'Cấu trúc 不管……都…….' }
+    ]
+  },
+  {
+    id: 29,
+    titleZh: '给朋友的一封信',
+    titleVi: 'Bức thư gửi bạn (Theo mục lục giáo trình)',
+    focus: 'Viết thư tay / thư điện tử',
+    paras: [
+      {
+        zh: '好久不见，近来好吗？趁着周末有空，我想给你写一封信。我们在学习中既要重视语法，也要多练习写作，这样才能真正提高汉语水平。',
+        py: 'Hǎojiǔ bújiàn, jìnlái hǎo ma? Chènzhe zhōumò yǒukòng, wǒ xiǎng gěi nǐ xiě yì fēng xìn.',
+        vi: 'Lâu rồi không gặp, dạo này bạn khỏe không? Nhân dịp cuối tuần rảnh rỗi, tôi muốn viết cho bạn một bức thư. (Lưu ý: file PDF gốc chỉ trích xuất tới trang bài 28 nên phần nội dung này được biên soạn tóm lược theo cấu trúc Mục lục Bài 29).'
+      }
+    ],
+    vocab: [
+      { zh: '趁着', py: 'chènzhe', hv: 'sấn trứ', level: 'HSK 5', pos: 'prep.', vi: 'nhân dịp, tranh thủ' },
+      { zh: '左右', py: 'zuǒyòu', hv: 'tả hữu', level: 'HSK 4', pos: 'n.', vi: 'khoảng, chừng' }
+    ],
+    qa: [{ q: '写信的重点结构有哪些？', py: 'Xiěxìn de zhòngdiǎn jiégòu?', vi: 'Cấu trúc trọng điểm bài 29?', a: '好久……；趁着……；既……，也……；……左右；……而不……' }],
+    grammar: [
+      { name: '趁着……', desc: 'Nhân dịp điều kiện thuận lợi.', ex: '趁着假期去旅行。', exVi: 'Nhân dịp kỳ nghỉ đi du lịch.' },
+      { name: '既……，也……', desc: 'Vừa... vừa...', ex: '既要努力工作，也要注意健康。', exVi: 'Vừa phải nỗ lực làm việc vừa chú ý sức khỏe.' }
+    ],
+    practice: [{ q: '用“趁着”写一句信件开头。', py: 'Xiě yí jù xìnjiàn kāitóu.', vi: 'Viết câu mở đầu thư.', a: '好久不见，趁着今天有空，给你写封信问候一下。' }],
+    essayZh: '亲爱的朋友：好久不见！趁着假期我给你写这封信，希望能早日见面。',
+    essayPy: 'Qīn’ài de péngyou: Hǎojiǔ bújiàn! Chènzhe jiàqī wǒ gěi nǐ xiě zhè fēng xìn.',
+    essayVi: 'Bạn thân mến: Lâu rồi không gặp! Nhân dịp kỳ nghỉ tôi viết thư cho bạn, mong sớm gặp lại.',
+    quiz: [{ sentence: '______周末有空，我想去书店看看书。', full: '趁着周末有空，我想去书店看看书。', answer: '趁着', options: ['趁着', '毕竟', '虽然', '尽管'], vi: 'Nhân dịp cuối tuần rảnh, tôi muốn ra hiệu sách đọc sách.', explain: 'Cấu trúc 趁着…….' }]
+  },
+  {
+    id: 30,
+    titleZh: '我最喜欢的一门课',
+    titleVi: 'Môn học tôi thích nhất (Theo mục lục giáo trình)',
+    focus: 'Đánh giá một sự vật / môn học',
+    paras: [
+      {
+        zh: '大学期间，我选修了很多课程。实事求是地说，中文写作课是我最喜欢的课程之一。老师总是把我们当做朋友，鼓励我们勇于表达。',
+        py: 'Dàxué qījiān, wǒ xuǎnxiū le hěn duō kèchéng. Shíshìqiúshì de shuō, Zhōngwén xiězuòkè shì wǒ zuì xǐhuan de kèchéng zhī yī.',
+        vi: 'Trong thời gian đại học tôi đã học nhiều môn. Thực sự mà nói, môn viết tiếng Trung là một trong những môn tôi thích nhất. (Nội dung tóm lược theo Mục lục Bài 30).'
+      }
+    ],
+    vocab: [
+      { zh: '期间', py: 'qījiān', hv: 'kỳ gian', level: 'HSK 5', pos: 'n.', vi: 'trong khoảng thời gian' },
+      { zh: '实事求是', py: 'shíshì qiúshì', hv: 'thực sự cầu thị', level: 'HSK 6', pos: 'idm.', vi: 'thực tế, khách quan' },
+      { zh: '当做', py: 'dàngzuò', hv: 'đương tố', level: 'HSK 5', pos: 'v.', vi: 'coi như là' }
+    ],
+    qa: [{ q: '本课重点句式有哪些？', py: 'Zhòngdiǎn jùshì?', vi: 'Cấu trúc trọng điểm bài 30?', a: '……期间；实事求是地说；把……当做；不是……而是……；……之一' }],
+    grammar: [
+      { name: '实事求是地说', desc: 'Nói một cách khách quan, thực tế.', ex: '实事求是地说，这门课非常有帮助。', exVi: 'Nói khách quan thì môn này rất hữu ích.' },
+      { name: '把……当做……', desc: 'Coi A như là B.', ex: '我把学习当做一种乐趣。', exVi: 'Tôi coi việc học như một niềm vui.' }
+    ],
+    practice: [{ q: '用“把……当做”造句。', py: 'Zàojù.', vi: 'Đặt câu.', a: '老师把每一个学生都当做自己的孩子。' }],
+    essayZh: '留学期间，我把每一次挑战都当做成长的机会。实事求是地说，这让我进步很快。',
+    essayPy: 'Liúxué qījiān, wǒ bǎ měi yí cì tiǎozhàn dōu dàngzuò chéngzhǎng de jīhuì.',
+    essayVi: 'Trong thời gian du học, tôi coi mỗi thử thách là cơ hội trưởng thành.',
+    quiz: [{ sentence: '______，这门写作课对我帮助很大。', full: '实事求是地说，这门写作课对我帮助很大。', answer: '实事求是地说', options: ['实事求是地说', '毫无疑问', '不管怎样', '再三'], vi: 'Nói khách quan thì môn viết này giúp ích cho tôi rất nhiều.', explain: 'Cụm từ đánh giá khách quan.' }]
+  }
+];
+
+// ================= STATE =================
+let currentLessonIdx = 0;
+let currentTab = 1;
+let currentGameTab = 'vocab';
+let score = parseInt(localStorage.getItem('dc2_score') || '0', 10);
+let streak = 0;
+let mistakes = JSON.parse(localStorage.getItem('dc2_mistakes') || '[]');
+let globalPy = false;
+let globalVi = false;
+
+function saveState() {
+  localStorage.setItem('dc2_score', String(score));
+  localStorage.setItem('dc2_mistakes', JSON.stringify(mistakes));
+  document.getElementById('scoreVal').textContent = score;
+  document.getElementById('streakVal').textContent = streak;
+  document.getElementById('mistakeBadge').textContent = mistakes.length;
+}
+
+function addScore(ok, mistakeObj = null) {
+  if (ok) {
+    score += 10;
+    streak += 1;
+  } else {
+    streak = 0;
+    if (mistakeObj && !mistakes.some(m => m.prompt === mistakeObj.prompt)) {
+      mistakes.unshift(mistakeObj);
+    }
+  }
+  saveState();
+}
+
+// ================= INIT =================
+function init() {
+  renderLessonSelector();
+  saveState();
+  loadLesson(0);
+}
+
+function renderLessonSelector() {
+  const bar = document.getElementById('lessonSelectorBar');
+  bar.innerHTML = LESSONS.map((l, idx) =>
+    `<button onclick="loadLesson(${idx})" id="lsBtn${idx}" class="shrink-0 px-3 py-1 rounded-full text-xs font-semibold transition border ${idx === currentLessonIdx ? 'bg-amber-400 text-slate-900 border-amber-300' : 'bg-white/10 text-white border-white/20 hover:bg-white/20'}">Bài ${l.id}</button>`
+  ).join('');
+}
+
+function loadLesson(idx) {
+  currentLessonIdx = idx;
+  globalPy = false; globalVi = false;
+  document.getElementById('btnAllPy').textContent = 'Hiện tất cả Pinyin';
+  document.getElementById('btnAllVi').textContent = 'Hiện tất cả Dịch nghĩa';
+  const l = LESSONS[idx];
+  document.getElementById('headerLessonSubtitle').textContent = `Bài ${l.id}: ${l.titleZh} — ${l.titleVi}`;
+  document.getElementById('lessonBadgeInfo').textContent = `Trọng tâm: ${l.focus}`;
+  renderLessonSelector();
+  renderLessonContent();
+  if (currentTab === 6) renderGame();
+}
+
+function switchTab(n) {
+  currentTab = n;
+  document.querySelectorAll('.tab-panel').forEach((el, i) => el.classList.toggle('hidden', i + 1 !== n));
+  document.querySelectorAll('.tab-btn').forEach((el, i) => el.classList.toggle('active', i + 1 === n));
+  document.getElementById('globalToolbar').style.display = (n === 2 || n === 6) ? 'none' : 'flex';
+  if (n === 6) renderGame();
+}
+
+function toggleBox(id, btn, labelShow, labelHide) {
+  const el = document.getElementById(id);
+  const shown = el.classList.toggle('show');
+  if (btn) btn.textContent = shown ? labelHide : labelShow;
+}
+
+function toggleAllText(type) {
+  if (type === 'py') {
+    globalPy = !globalPy;
+    document.querySelectorAll('.py-box').forEach(el => el.classList.toggle('show', globalPy));
+    document.getElementById('btnAllPy').textContent = globalPy ? 'Ẩn tất cả Pinyin' : 'Hiện tất cả Pinyin';
+  } else {
+    globalVi = !globalVi;
+    document.querySelectorAll('.vi-box').forEach(el => el.classList.toggle('show', globalVi));
+    document.getElementById('btnAllVi').textContent = globalVi ? 'Ẩn tất cả Dịch nghĩa' : 'Hiện tất cả Dịch nghĩa';
+  }
+}
+
+function renderLessonContent() {
+  const l = LESSONS[currentLessonIdx];
+
+  // TAB 1: Bài khóa
+  document.getElementById('tab1').innerHTML = `
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+      <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
+        <h2 class="text-lg font-bold text-navy">Bài ${l.id}: ${l.titleZh}</h2>
+        <span class="text-xs font-medium bg-sky-soft text-navy px-2.5 py-1 rounded-full">${l.titleVi}</span>
+      </div>
+      <div class="divide-y divide-slate-100 mt-2">
+        ${l.paras.map((p, i) => `
+          <div class="py-4 space-y-2">
+            <p class="text-base sm:text-lg leading-relaxed text-slate-800">${p.zh}</p>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="speakZH(\`${p.zh.replace(/`/g, '')}\`)" class="px-2.5 py-1 rounded-md text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100">🔊 Nghe</button>
+              <button onclick="toggleBox('p_py_${i}', this, 'Pinyin', 'Ẩn Pinyin')" class="px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-50 text-navy border border-blue-200 hover:bg-blue-100">Pinyin</button>
+              <button onclick="toggleBox('p_vi_${i}', this, 'Dịch nghĩa', 'Ẩn dịch')" class="px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100">Dịch nghĩa</button>
+            </div>
+            <div id="p_py_${i}" class="py-box text-sm text-blue-800 bg-blue-50/70 rounded-lg p-3">${p.py}</div>
+            <div id="p_vi_${i}" class="vi-box text-sm text-emerald-800 bg-emerald-50/70 rounded-lg p-3">${p.vi}</div>
+          </div>
+        `).join('')}
+      </div>
+    </div>`;
+
+  // TAB 2: Từ vựng
+  document.getElementById('tab2').innerHTML = `
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
+      <div class="flex flex-col sm:flex-row gap-3 sm:items-center sm:justify-between">
+        <div class="flex flex-1 gap-2">
+          <input id="vocabSearch" oninput="filterVocab()" type="text" placeholder="Tìm Hán tự, Pinyin, Hán Việt, nghĩa..." class="flex-1 px-3 py-2 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-navy/30" />
+          <select id="vocabLevel" onchange="filterVocab()" class="px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white">
+            <option value="ALL">Tất cả cấp độ</option>
+            <option value="HSK 4">HSK 4</option>
+            <option value="HSK 5">HSK 5</option>
+            <option value="HSK 6">HSK 6</option>
+            <option value="Mở rộng">Mở rộng</option>
+          </select>
+        </div>
+        <div id="vocabCount" class="text-xs font-semibold text-slate-500"></div>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm text-left border-collapse">
+          <thead>
+            <tr class="bg-sky-soft text-navy border-b border-slate-200">
+              <th class="p-2.5 font-bold">Chữ Hán</th>
+              <th class="p-2.5 font-bold">Pinyin</th>
+              <th class="p-2.5 font-bold">Hán Việt</th>
+              <th class="p-2.5 font-bold">Cấp độ</th>
+              <th class="p-2.5 font-bold">Loại</th>
+              <th class="p-2.5 font-bold">Nghĩa tiếng Việt</th>
+              <th class="p-2.5 font-bold text-center">Nghe</th>
+            </tr>
+          </thead>
+          <tbody id="vocabTbody" class="divide-y divide-slate-100"></tbody>
+        </table>
+      </div>
+    </div>`;
+  filterVocab();
+
+  // TAB 3: Phân tích & Ngữ pháp
+  document.getElementById('tab3').innerHTML = `
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
+      <h2 class="text-base font-bold text-navy border-b border-slate-100 pb-2">Câu hỏi đọc hiểu</h2>
+      ${l.qa.map((item, i) => `
+        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 space-y-2">
+          <p class="font-semibold text-slate-800">${i + 1}. ${item.q}</p>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="toggleBox('qa_py_${i}', this, 'Pinyin', 'Ẩn Pinyin')" class="px-2 py-0.5 rounded text-xs font-semibold bg-blue-50 text-navy border border-blue-200">Pinyin</button>
+            <button onclick="toggleBox('qa_vi_${i}', this, 'Dịch nghĩa', 'Ẩn dịch')" class="px-2 py-0.5 rounded text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">Dịch nghĩa</button>
+            <button onclick="toggleBox('qa_ans_${i}', this, 'Đáp án', 'Ẩn đáp án')" class="px-2 py-0.5 rounded text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200">Đáp án</button>
+          </div>
+          <div id="qa_py_${i}" class="py-box text-xs text-blue-800">${item.py}</div>
+          <div id="qa_vi_${i}" class="vi-box text-xs text-emerald-800">${item.vi}</div>
+          <div id="qa_ans_${i}" class="ans-box text-sm font-medium text-amber-900 bg-amber-50/70 p-2 rounded-lg">${item.a}</div>
+        </div>
+      `).join('')}
+    </div>
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-3">
+      <h2 class="text-base font-bold text-navy border-b border-slate-100 pb-2">Cấu trúc &amp; Ngữ pháp trọng điểm</h2>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class="bg-sky-soft text-navy border-b border-slate-200">
+              <th class="p-2.5 text-left font-bold">Cấu trúc</th>
+              <th class="p-2.5 text-left font-bold">Giải thích</th>
+              <th class="p-2.5 text-left font-bold">Ví dụ</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            ${l.grammar.map(g => `
+              <tr>
+                <td class="p-2.5 font-bold text-navy whitespace-nowrap">${g.name}</td>
+                <td class="p-2.5 text-slate-700">${g.desc}</td>
+                <td class="p-2.5">
+                  <div class="text-slate-900 font-medium">${g.ex}</div>
+                  <div class="text-xs text-emerald-700 mt-0.5">${g.exVi}</div>
+                </td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>`;
+
+  // TAB 4: Thực hành viết
+  document.getElementById('tab4').innerHTML = `
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
+      <h2 class="text-base font-bold text-navy border-b border-slate-100 pb-2">Bài tập thực hành viết</h2>
+      ${l.practice.map((pr, i) => `
+        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+          <p class="font-semibold text-slate-800">${i + 1}. ${pr.q}</p>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="toggleBox('pr_py_${i}', this, 'Pinyin', 'Ẩn Pinyin')" class="px-2.5 py-1 rounded text-xs font-semibold bg-blue-50 text-navy border border-blue-200">Pinyin</button>
+            <button onclick="toggleBox('pr_vi_${i}', this, 'Dịch nghĩa', 'Ẩn dịch')" class="px-2.5 py-1 rounded text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">Dịch nghĩa</button>
+            <button onclick="toggleBox('pr_ans_${i}', this, 'Đáp án / Bài mẫu', 'Ẩn đáp án')" class="px-2.5 py-1 rounded text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200">Đáp án / Bài mẫu</button>
+          </div>
+          <div id="pr_py_${i}" class="py-box text-xs text-blue-800">${pr.py}</div>
+          <div id="pr_vi_${i}" class="vi-box text-xs text-emerald-800">${pr.vi}</div>
+          <div id="pr_ans_${i}" class="ans-box text-sm text-amber-900 bg-amber-50 p-3 rounded-lg font-medium">${pr.a}</div>
+        </div>
+      `).join('')}
+    </div>`;
+
+  // TAB 5: Bài văn mẫu
+  document.getElementById('tab5').innerHTML = `
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-100">
+        <h2 class="text-base font-bold text-navy">Bài văn mẫu tham khảo — Bài ${l.id}</h2>
+        <div class="flex gap-2">
+          <button onclick="speakZH(\`${l.essayZh.replace(/`/g, '')}\`)" class="px-3 py-1 rounded-md text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200">🔊 Nghe</button>
+          <button onclick="toggleBox('essay_py', this, 'Pinyin', 'Ẩn Pinyin')" class="px-3 py-1 rounded-md text-xs font-semibold bg-blue-50 text-navy border border-blue-200">Pinyin</button>
+          <button onclick="toggleBox('essay_vi', this, 'Dịch nghĩa', 'Ẩn dịch')" class="px-3 py-1 rounded-md text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">Dịch nghĩa</button>
+        </div>
+      </div>
+      <p class="text-base sm:text-lg leading-relaxed text-slate-800">${l.essayZh}</p>
+      <div id="essay_py" class="py-box text-sm text-blue-800 bg-blue-50/70 rounded-lg p-3">${l.essayPy}</div>
+      <div id="essay_vi" class="vi-box text-sm text-emerald-800 bg-emerald-50/70 rounded-lg p-3">${l.essayVi}</div>
+    </div>`;
+}
+
+function levelBadgeClass(level) {
+  if (level === 'HSK 4') return 'bg-sky-100 text-sky-800';
+  if (level === 'HSK 5') return 'bg-indigo-100 text-indigo-800';
+  if (level === 'HSK 6') return 'bg-purple-100 text-purple-800';
+  return 'bg-amber-100 text-amber-800';
+}
+
+function filterVocab() {
+  const l = LESSONS[currentLessonIdx];
+  const q = (document.getElementById('vocabSearch')?.value || '').trim().toLowerCase();
+  const lv = document.getElementById('vocabLevel')?.value || 'ALL';
+  const rows = l.vocab.filter(v => {
+    const matchLv = lv === 'ALL' || v.level === lv;
+    const matchQ = !q || [v.zh, v.py, v.hv, v.vi].some(x => x.toLowerCase().includes(q));
+    return matchLv && matchQ;
+  });
+  document.getElementById('vocabCount').textContent = `Đang hiển thị ${rows.length} / ${l.vocab.length} từ vựng`;
+  document.getElementById('vocabTbody').innerHTML = rows.map(v => `
+    <tr class="hover:bg-slate-50">
+      <td class="p-2.5 text-base font-bold text-navy">${v.zh}</td>
+      <td class="p-2.5 text-slate-600">${v.py}</td>
+      <td class="p-2.5 text-slate-600 capitalize">${v.hv}</td>
+      <td class="p-2.5"><span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${levelBadgeClass(v.level)}">${v.level}</span></td>
+      <td class="p-2.5 text-xs text-slate-500">${v.pos}</td>
+      <td class="p-2.5 text-slate-800">${v.vi}</td>
+      <td class="p-2.5 text-center"><button onclick="speakZH('${v.zh}')" class="px-2.5 py-1 rounded bg-amber-50 text-amber-800 border border-amber-200 text-xs font-semibold hover:bg-amber-100">🔊</button></td>
+    </tr>
+  `).join('');
+}
+
+// ================= TAB 6: 5-MODE GAME =================
+function switchGameTab(mode) {
+  currentGameTab = mode;
+  document.querySelectorAll('.subtab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(`subtab-${mode}`).classList.add('active');
+  renderGame();
+}
+
+function renderGame() {
+  if (currentGameTab === 'vocab') renderVocabQuiz();
+  else if (currentGameTab === 'grammar') renderGrammarQuiz();
+  else if (currentGameTab === 'match') renderMatchGame();
+  else if (currentGameTab === 'flash') renderFlashcard();
+  else renderMistakes();
+}
+
+// 1. Trắc nghiệm từ vựng
+let vqIdx = 0;
+function renderVocabQuiz() {
+  const pool = LESSONS[currentLessonIdx].vocab;
+  const item = pool[vqIdx % pool.length];
+  const others = LESSONS.flatMap(x => x.vocab).filter(x => x.zh !== item.zh);
+  const distractors = [...others].sort(() => Math.random() - 0.5).slice(0, 3);
+  const opts = [item, ...distractors].sort(() => Math.random() - 0.5);
+  document.getElementById('gameContainer').innerHTML = `
+    <div class="space-y-4">
+      <div class="flex items-center justify-between text-xs text-slate-500">
+        <span>Câu ${(vqIdx % pool.length) + 1} / ${pool.length}</span>
+        <button onclick="speakZH('${item.zh}')" class="px-2.5 py-1 rounded bg-amber-50 text-amber-800 border border-amber-200 font-semibold">🔊 Nghe từ</button>
+      </div>
+      <div class="text-center py-6 bg-sky-soft rounded-xl">
+        <div class="text-4xl font-extrabold text-navy">${item.zh}</div>
+        <div class="text-xs text-slate-500 mt-1">${item.level} · ${item.pos}</div>
+      </div>
+      <div class="grid sm:grid-cols-2 gap-3">
+        ${opts.map((o, i) => `
+          <button onclick="checkVocabQuiz('${o.zh}', '${item.zh}', '${item.vi.replace(/'/g, '')}', this)" class="p-3.5 rounded-xl border border-slate-200 hover:border-navy text-left font-medium transition">${o.vi}</button>
+        `).join('')}
+      </div>
+      <div id="vqFeedback" class="text-sm font-semibold"></div>
+    </div>`;
+}
+function checkVocabQuiz(picked, ans, vi, btn) {
+  const ok = picked === ans;
+  if (ok) {
+    btn.classList.add('bg-emerald-100', 'border-emerald-500', 'text-emerald-900');
+    speakZH(ans);
+    document.getElementById('vqFeedback').innerHTML = `<span class="text-emerald-700">✓ Chính xác! +10 điểm</span>`;
+    addScore(true);
+    setTimeout(() => { vqIdx++; renderVocabQuiz(); }, 900);
+  } else {
+    btn.classList.add('bg-rose-100', 'border-rose-500', 'text-rose-900', 'animate-shake');
+    document.getElementById('vqFeedback').innerHTML = `<span class="text-rose-700">✗ Chưa đúng. Đáp án: ${vi}</span>`;
+    addScore(false, { type: 'Từ vựng', prompt: ans, answer: vi, explain: `Bài ${LESSONS[currentLessonIdx].id}` });
+  }
+}
+
+// 2. Điền từ ngữ pháp
+let gqIdx = 0;
+function renderGrammarQuiz() {
+  const list = LESSONS[currentLessonIdx].quiz;
+  const q = list[gqIdx % list.length];
+  document.getElementById('gameContainer').innerHTML = `
+    <div class="space-y-4">
+      <div class="flex items-center justify-between text-xs text-slate-500">
+        <span>Câu ${(gqIdx % list.length) + 1} / ${list.length}</span>
+        <div class="flex gap-2">
+          <button onclick="toggleBox('gqHint', this, 'Gợi ý dịch', 'Ẩn gợi ý')" class="px-2.5 py-1 rounded bg-emerald-50 text-emerald-700 border border-emerald-200 font-semibold">Gợi ý dịch</button>
+          <button onclick="speakZH('${q.full}')" class="px-2.5 py-1 rounded bg-amber-50 text-amber-800 border border-amber-200 font-semibold">🔊 Nghe câu</button>
+        </div>
+      </div>
+      <div class="p-5 bg-sky-soft rounded-xl text-lg font-semibold text-navy text-center">${q.sentence}</div>
+      <div id="gqHint" class="vi-box text-sm text-emerald-800 bg-emerald-50 p-3 rounded-lg">${q.vi}</div>
+      <div class="grid sm:grid-cols-2 gap-3">
+        ${q.options.map(opt => `
+          <button onclick="checkGrammarQuiz('${opt}', '${q.answer}', '${q.explain.replace(/'/g, '')}', '${q.sentence.replace(/'/g, '')}', this)" class="p-3 rounded-xl border border-slate-200 hover:border-navy font-semibold transition">${opt}</button>
+        `).join('')}
+      </div>
+      <div id="gqFeedback" class="text-sm"></div>
+    </div>`;
+}
+function checkGrammarQuiz(picked, ans, explain, sentence, btn) {
+  const ok = picked === ans;
+  if (ok) {
+    btn.classList.add('bg-emerald-100', 'border-emerald-500', 'text-emerald-900');
+    document.getElementById('gqFeedback').innerHTML = `<span class="text-emerald-700 font-bold">✓ Chính xác!</span> <span class="text-slate-600">${explain}</span>`;
+    addScore(true);
+    setTimeout(() => { gqIdx++; renderGrammarQuiz(); }, 1100);
+  } else {
+    btn.classList.add('bg-rose-100', 'border-rose-500', 'text-rose-900', 'animate-shake');
+    document.getElementById('gqFeedback').innerHTML = `<span class="text-rose-700 font-bold">✗ Sai rồi.</span> Đáp án: <strong>${ans}</strong> — ${explain}`;
+    addScore(false, { type: 'Ngữ pháp', prompt: sentence, answer: ans, explain });
+  }
+}
+
+// 3. Nối cặp thẻ
+let matchSel = null, matchCount = 0;
+function renderMatchGame() {
+  const all = LESSONS[currentLessonIdx].vocab;
+  const pick = [...all].sort(() => Math.random() - 0.5).slice(0, Math.min(6, all.length));
+  matchSel = null; matchCount = 0;
+  const cards = [
+    ...pick.map(x => ({ id: x.zh, text: x.zh, kind: 'zh' })),
+    ...pick.map(x => ({ id: x.zh, text: x.vi, kind: 'vi' }))
+  ].sort(() => Math.random() - 0.5);
+  document.getElementById('gameContainer').innerHTML = `
+    <div class="space-y-3">
+      <div class="flex items-center justify-between text-sm">
+        <span class="font-semibold text-navy">Chọn 1 thẻ Hán tự và 1 thẻ nghĩa tiếng Việt tương ứng</span>
+        <button onclick="renderMatchGame()" class="px-3 py-1 rounded bg-sky-soft text-navy text-xs font-bold">Làm mới</button>
+      </div>
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3" id="matchGrid">
+        ${cards.map((c, i) => `
+          <button data-id="${c.id}" data-kind="${c.kind}" onclick="pickMatch(this)" class="match-card p-3 rounded-xl border border-slate-200 bg-white hover:border-navy text-sm font-semibold min-h-[64px] transition">${c.text}</button>
+        `).join('')}
+      </div>
+      <div id="matchMsg" class="text-sm font-bold text-emerald-700"></div>
+    </div>`;
+}
+function pickMatch(btn) {
+  if (btn.disabled) return;
+  if (btn.dataset.kind === 'zh') speakZH(btn.dataset.id);
+  if (!matchSel) {
+    matchSel = btn;
+    btn.classList.add('ring-2', 'ring-navy', 'bg-sky-soft');
+    return;
+  }
+  if (matchSel === btn) return;
+  if (matchSel.dataset.id === btn.dataset.id && matchSel.dataset.kind !== btn.dataset.kind) {
+    [matchSel, btn].forEach(el => {
+      el.disabled = true;
+      el.classList.remove('ring-2', 'ring-navy', 'bg-sky-soft');
+      el.classList.add('bg-emerald-100', 'border-emerald-400', 'text-emerald-800', 'opacity-60');
+    });
+    addScore(true);
+    matchCount++;
+    if (matchCount * 2 === document.querySelectorAll('.match-card').length) {
+      document.getElementById('matchMsg').textContent = '🎉 Tuyệt vời! Bạn đã nối xong tất cả các cặp thẻ.';
+    }
+  } else {
+    [matchSel, btn].forEach(el => {
+      el.classList.add('bg-rose-100', 'border-rose-400', 'animate-shake');
+      setTimeout(() => el.classList.remove('ring-2', 'ring-navy', 'bg-sky-soft', 'bg-rose-100', 'border-rose-400', 'animate-shake'), 400);
+    });
+    addScore(false);
+  }
+  matchSel = null;
+}
+
+// 4. Flashcard 3D
+let fcIdx = 0;
+function renderFlashcard() {
+  const list = LESSONS[currentLessonIdx].vocab;
+  const v = list[fcIdx % list.length];
+  document.getElementById('gameContainer').innerHTML = `
+    <div class="space-y-4">
+      <div class="flex items-center justify-between text-xs text-slate-500">
+        <span>Thẻ ${(fcIdx % list.length) + 1} / ${list.length}</span>
+        <button onclick="speakZH('${v.zh}')" class="px-2.5 py-1 rounded bg-amber-50 text-amber-800 border border-amber-200 font-semibold">🔊 Nghe</button>
+      </div>
+      <div class="perspective-1000 max-w-md mx-auto cursor-pointer" onclick="document.getElementById('fcInner').classList.toggle('rotate-y-180')">
+        <div id="fcInner" class="transform-style-3d relative h-56 w-full">
+          <div class="backface-hidden absolute inset-0 rounded-2xl bg-gradient-to-br from-navy to-navy-light text-white flex flex-col items-center justify-center p-6 shadow-md">
+            <span class="text-xs px-2 py-0.5 rounded-full bg-white/20 mb-3">${v.level}</span>
+            <div class="text-5xl font-extrabold">${v.zh}</div>
+            <div class="text-xs text-sky-200 mt-4">Nhấn để lật thẻ</div>
+          </div>
+          <div class="backface-hidden rotate-y-180 absolute inset-0 rounded-2xl bg-white border-2 border-navy text-center flex flex-col items-center justify-center p-6 shadow-md">
+            <div class="text-2xl font-bold text-navy">${v.zh}</div>
+            <div class="text-sm text-blue-700 mt-1">${v.py} · <span class="capitalize">${v.hv}</span></div>
+            <div class="text-xs text-slate-500 mt-1">${v.pos} · ${v.level}</div>
+            <div class="text-lg font-bold text-emerald-700 mt-3">${v.vi}</div>
+          </div>
+        </div>
+      </div>
+      <div class="flex justify-center gap-3">
+        <button onclick="fcIdx=(fcIdx-1+LESSONS[currentLessonIdx].vocab.length)%LESSONS[currentLessonIdx].vocab.length; renderFlashcard();" class="px-4 py-2 rounded-lg bg-sky-soft text-navy font-semibold text-sm">← Trước</button>
+        <button onclick="fcIdx=(fcIdx+1)%LESSONS[currentLessonIdx].vocab.length; renderFlashcard();" class="px-4 py-2 rounded-lg bg-navy text-white font-semibold text-sm">Sau →</button>
+      </div>
+    </div>`;
+}
+
+// 5. Ôn câu sai
+function renderMistakes() {
+  if (!mistakes.length) {
+    document.getElementById('gameContainer').innerHTML = `<div class="text-center py-8 text-slate-500">Chưa có câu sai nào được lưu. Làm tốt lắm!</div>`;
+    return;
+  }
+  document.getElementById('gameContainer').innerHTML = `
+    <div class="space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 class="font-bold text-rose-700">Kho câu sai cần ôn lại (${mistakes.length})</h3>
+        <button onclick="mistakes=[]; saveState(); renderMistakes();" class="px-3 py-1 rounded bg-rose-50 text-rose-700 border border-rose-200 text-xs font-semibold">Xóa tất cả</button>
+      </div>
+      ${mistakes.map((m, i) => `
+        <div class="p-3.5 rounded-xl bg-rose-50/60 border border-rose-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <span class="text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-rose-200 text-rose-900">${m.type}</span>
+            <div class="font-bold text-slate-900 mt-1">${m.prompt}</div>
+            <div class="text-sm text-emerald-800">Đáp án: <strong>${m.answer}</strong> <span class="text-xs text-slate-500">(${m.explain})</span></div>
+          </div>
+          <button onclick="mistakes.splice(${i},1); saveState(); renderMistakes();" class="shrink-0 px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-bold">✓ Đã thuộc</button>
+        </div>
+      `).join('')}
+    </div>`;
+}
+
+init();
+</script>
+</body>
+</html>
